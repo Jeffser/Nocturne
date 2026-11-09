@@ -7,7 +7,8 @@ class Album(GObject.Object):
 
     id = GObject.Property(type=str, default="")
     coverArt = GObject.Property(type=str, default="")
-    gdkPaintable = GObject.Property(type=Gdk.Paintable)
+    gdkPaintableSmall = GObject.Property(type=Gdk.Paintable)
+    gdkPaintableMedium = GObject.Property(type=Gdk.Paintable)
     gdkPaintableBig = GObject.Property(type=Gdk.Paintable)
     name = GObject.Property(type=str, default="")
     artist = GObject.Property(type=str, default="")
@@ -42,7 +43,8 @@ class Artist(GObject.Object):
 
     id = GObject.Property(type=str, default="")
     coverArt = GObject.Property(type=str, default="")
-    gdkPaintable = GObject.Property(type=Gdk.Paintable)
+    gdkPaintableSmall = GObject.Property(type=Gdk.Paintable)
+    gdkPaintableMedium = GObject.Property(type=Gdk.Paintable)
     gdkPaintableBig = GObject.Property(type=Gdk.Paintable)
     name = GObject.Property(type=str, default="")
     albumCount = GObject.Property(type=int, default=-1)
@@ -76,7 +78,8 @@ class Playlist(GObject.Object):
 
     id = GObject.Property(type=str, default="")
     coverArt = GObject.Property(type=str, default="")
-    gdkPaintable = GObject.Property(type=Gdk.Paintable)
+    gdkPaintableSmall = GObject.Property(type=Gdk.Paintable)
+    gdkPaintableMedium = GObject.Property(type=Gdk.Paintable)
     gdkPaintableBig = GObject.Property(type=Gdk.Paintable)
     name = GObject.Property(type=str, default="")
     songCount = GObject.Property(type=int)
@@ -106,7 +109,8 @@ class Song(GObject.Object):
 
     id = GObject.Property(type=str, default="")
     coverArt = GObject.Property(type=str, default="")
-    gdkPaintable = GObject.Property(type=Gdk.Paintable)
+    gdkPaintableSmall = GObject.Property(type=Gdk.Paintable)
+    gdkPaintableMedium = GObject.Property(type=Gdk.Paintable)
     gdkPaintableBig = GObject.Property(type=Gdk.Paintable)
     title = GObject.Property(type=str, default="")
     album = GObject.Property(type=str, default="")
