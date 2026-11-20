@@ -7,9 +7,7 @@ class Album(GObject.Object):
 
     id = GObject.Property(type=str, default="")
     coverArt = GObject.Property(type=str, default="")
-    gdkPaintableSmall = GObject.Property(type=Gdk.Paintable)
-    gdkPaintableMedium = GObject.Property(type=Gdk.Paintable)
-    gdkPaintableBig = GObject.Property(type=Gdk.Paintable)
+    hasCover = GObject.Property(type=bool, default=False)
     name = GObject.Property(type=str, default="")
     artist = GObject.Property(type=str, default="")
     artistId = GObject.Property(type=str, default="")
@@ -43,9 +41,7 @@ class Artist(GObject.Object):
 
     id = GObject.Property(type=str, default="")
     coverArt = GObject.Property(type=str, default="")
-    gdkPaintableSmall = GObject.Property(type=Gdk.Paintable)
-    gdkPaintableMedium = GObject.Property(type=Gdk.Paintable)
-    gdkPaintableBig = GObject.Property(type=Gdk.Paintable)
+    hasCover = GObject.Property(type=bool, default=False)
     name = GObject.Property(type=str, default="")
     albumCount = GObject.Property(type=int, default=-1)
     album = GObject.Property(type=GObject.TYPE_PYOBJECT) #list
@@ -79,9 +75,7 @@ class Playlist(GObject.Object):
 
     id = GObject.Property(type=str, default="")
     coverArt = GObject.Property(type=str, default="")
-    gdkPaintableSmall = GObject.Property(type=Gdk.Paintable)
-    gdkPaintableMedium = GObject.Property(type=Gdk.Paintable)
-    gdkPaintableBig = GObject.Property(type=Gdk.Paintable)
+    hasCover = GObject.Property(type=bool, default=False)
     name = GObject.Property(type=str, default="")
     songCount = GObject.Property(type=int)
     duration = GObject.Property(type=int)
@@ -110,9 +104,7 @@ class Song(GObject.Object):
 
     id = GObject.Property(type=str, default="")
     coverArt = GObject.Property(type=str, default="")
-    gdkPaintableSmall = GObject.Property(type=Gdk.Paintable)
-    gdkPaintableMedium = GObject.Property(type=Gdk.Paintable)
-    gdkPaintableBig = GObject.Property(type=Gdk.Paintable)
+    hasCover = GObject.Property(type=bool, default=False)
     title = GObject.Property(type=str, default="")
     album = GObject.Property(type=str, default="")
     artist = GObject.Property(type=str, default="")

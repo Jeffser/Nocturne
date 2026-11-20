@@ -1,7 +1,7 @@
 # details_dialog.py
 
 from gi.repository import Gtk, Adw, GLib
-from ...constants import get_display_time
+from ...constants import get_display_time, get_cover_art
 
 @Gtk.Template(resource_path='/com/jeffser/Nocturne/song/details_dialog.ui')
 class SongDetailsDialog(Adw.Dialog):
@@ -38,7 +38,7 @@ class SongDetailsDialog(Adw.Dialog):
 
         paintable = None
         if model := integration.loaded_models.get(self.id):
-            paintable = model.get_property('gdkPaintableMedium')
+            paintable = get_cover_art(self.id, "medium")
         self.cover_el.set_paintable(paintable)
         self.cover_el.set_visible(paintable)
         property_list = song_details.list_properties()
