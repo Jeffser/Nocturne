@@ -2,7 +2,7 @@
 
 from gi.repository import GObject, Gtk, Gdk, Adw, GLib
 from ..song import SongRow
-from ...integrations import get_current_integration, models
+from ...integrations import models
 from ...constants import CONTEXT_ALBUM
 from ..containers import get_context_buttons_list
 import threading, io
@@ -47,7 +47,7 @@ class AlbumPage(Adw.NavigationPage):
 
     def __init__(self, id:str):
         self.id = id
-        integration = get_current_integration()
+        integration = Gtk.Application.get_default().get_property('integration')
         integration.verifyAlbum(self.id, True)
         super().__init__(
             model=integration.loaded_models.get(self.id)
@@ -62,11 +62,9 @@ class AlbumPage(Adw.NavigationPage):
                 self.context_wrap_el.append(btn)
 
     def do_showing(self):
-        if root := self.get_root():
-            if app := root.get_application():
-                if integration := app.get_property('integration'):
-                    integration.connect_to_model(self.id, 'song', self.update_song_list)
-                    self.song_list_el.list_el.set_sort_func(self.song_list_sort_func)
+        integration = Gtk.Application.get_default().get_property('integration')
+        integration.connect_to_model(self.id, 'song', self.update_song_list)
+        self.song_list_el.list_el.set_sort_func(self.song_list_sort_func)
         Adw.NavigationPage.do_showing(self)
 
     def song_list_sort_func(self, r1, r2):
@@ -74,23 +72,21 @@ class AlbumPage(Adw.NavigationPage):
         discN1 = 0
         trackN2 = 0
         discN2 = 0
-        if root := self.get_root():
-            if app := root.get_application():
-                if integration := app.get_property('integration'):
-                    if isinstance(r1, DiscIndicator):
-                        trackN1 = -1
-                        discN1 = r1.discNumber
-                    else:
-                        if model1 := integration.loaded_models.get(r1.id):
-                            trackN1 = model1.get_property('track')
-                            discN1 = model1.get_property('discNumber')
-                    if isinstance(r2, DiscIndicator):
-                        trackN2 = -1
-                        discN2 = r2.discNumber
-                    else:
-                        if model2 := integration.loaded_models.get(r2.id):
-                            trackN2 = model2.get_property('track')
-                            discN2 = model2.get_property('discNumber')
+        integration = Gtk.Application.get_default().get_property('integration')
+        if isinstance(r1, DiscIndicator):
+            trackN1 = -1
+            discN1 = r1.discNumber
+        else:
+            if model1 := integration.loaded_models.get(r1.id):
+                trackN1 = model1.get_property('track')
+                discN1 = model1.get_property('discNumber')
+        if isinstance(r2, DiscIndicator):
+            trackN2 = -1
+            discN2 = r2.discNumber
+        else:
+            if model2 := integration.loaded_models.get(r2.id):
+                trackN2 = model2.get_property('track')
+                discN2 = model2.get_property('discNumber')
         if discN1 == discN2:
             return trackN1 - trackN2
         else:
@@ -128,30 +124,28 @@ class AlbumPage(Adw.NavigationPage):
             song_row.set_property('cover-visible', False)
             self.song_list_el.list_el.append(song_row)
         def run():
-            if root := self.get_root():
-                if app := root.get_application():
-                    if integration := app.get_property('integration'):
-                        GLib.idle_add(lambda: is_current() and self.song_list_el.list_el.remove_all())
-                        GLib.idle_add(lambda: is_current() and self.song_list_el.main_stack.set_visible_child_name('content' if len(song_list) > 0 else 'no-content'))
-                        GLib.idle_add(self.song_spinner_el.set_visible, bool(len(song_list)))
-                        song_ids = [s.get('id') for s in song_list]
-                        discs = []
-                        for song_id in song_ids:
-                            if not song_id in integration.loaded_models:
-                                integration.verifySong(song_id, use_threading=False)
+            integration = Gtk.Application.get_default().get_property('integration')
+            GLib.idle_add(lambda: is_current() and self.song_list_el.list_el.remove_all())
+            GLib.idle_add(lambda: is_current() and self.song_list_el.main_stack.set_visible_child_name('content' if len(song_list) > 0 else 'no-content'))
+            GLib.idle_add(self.song_spinner_el.set_visible, bool(len(song_list)))
+            song_ids = [s.get('id') for s in song_list]
+            discs = []
+            for song_id in song_ids:
+                if not song_id in integration.loaded_models:
+                    integration.verifySong(song_id, use_threading=False)
 
-                            model = integration.loaded_models.get(song_id)
-                            discNumber = model.get_property('discNumber')
-                            if discNumber > 0 and discNumber not in discs:
-                                discs.append(discNumber)
-                            GLib.idle_add(lambda sid=song_id: is_current() and add_row(sid))
-                        if len(discs) > 1:
-                            for disc in discs:
-                                GLib.idle_add(lambda d=disc: is_current() and self.song_list_el.list_el.append(DiscIndicator(d)))
+                model = integration.loaded_models.get(song_id)
+                discNumber = model.get_property('discNumber')
+                if discNumber > 0 and discNumber not in discs:
+                    discs.append(discNumber)
+                GLib.idle_add(lambda sid=song_id: is_current() and add_row(sid))
+            if len(discs) > 1:
+                for disc in discs:
+                    GLib.idle_add(lambda d=disc: is_current() and self.song_list_el.list_el.append(DiscIndicator(d)))
 
-                        GLib.idle_add(lambda: is_current() and self.song_list_el.list_el.invalidate_sort())
-                        GLib.idle_add(lambda: is_current() and self.connect_rows())
-                        GLib.idle_add(self.song_spinner_el.set_visible, False)
+            GLib.idle_add(lambda: is_current() and self.song_list_el.list_el.invalidate_sort())
+            GLib.idle_add(lambda: is_current() and self.connect_rows())
+            GLib.idle_add(self.song_spinner_el.set_visible, False)
         if len(list(self.song_list_el.list_el)) != len(song_list):
             threading.Thread(target=run, daemon=True).start()
 
