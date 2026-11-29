@@ -143,8 +143,9 @@ class AlbumPage(Adw.NavigationPage):
                             if discNumber > 0 and discNumber not in discs:
                                 discs.append(discNumber)
                             GLib.idle_add(lambda sid=song_id: is_current() and add_row(sid))
-                        for disc in discs:
-                            GLib.idle_add(lambda d=disc: is_current() and self.song_list_el.list_el.append(DiscIndicator(d)))
+                        if len(discs) > 1:
+                            for disc in discs:
+                                GLib.idle_add(lambda d=disc: is_current() and self.song_list_el.list_el.append(DiscIndicator(d)))
 
                         GLib.idle_add(lambda: is_current() and self.song_list_el.list_el.invalidate_sort())
                         GLib.idle_add(lambda: is_current() and self.connect_rows())
