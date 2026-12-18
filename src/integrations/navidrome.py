@@ -13,6 +13,8 @@ class Navidrome(Base):
     __gtype_name__ = 'NocturneIntegrationNavidrome'
     _use_apikey_auth = False
 
+    limitations = ('no-favorite-radio',)
+
     login_page_metadata = {
         'icon-name': "opensubsonic-symbolic",
         'title': "External Server",
