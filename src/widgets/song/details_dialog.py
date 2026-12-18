@@ -64,6 +64,11 @@ class SongDetailsDialog(Adw.Dialog):
                             expander.add_row(row)
                         self.listbox_el.append(expander)
                     else:
+                        if prop.get_name() == 'starred':
+                            #skip favorite if it's a Navidrome radio
+                            if model := integration.loaded_models.get(model_id):
+                                if model.get_property('radioStreamUrl') and 'no-favorite-radio' in integration.limitations:
+                                    continue
                         row = Adw.ActionRow(
                             title=nick,
                             subtitle=value_transformations.get(prop.get_name(), lambda val: str(val))(raw_value),

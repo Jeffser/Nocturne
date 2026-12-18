@@ -1528,6 +1528,8 @@ class Jellyfin(Base):
         if model := self.loaded_models.get(model_id):
             if isinstance(model, models.Song) and model.get_property('isExternalFile'):
                 return local.Local().getSongDetails(model_id)
+            if model.get_property('radioStreamUrl'):
+                return self.getRadioDetails(model_id)
 
         song = self.make_request(
             action='Users/{userId}/Items/{id}',
@@ -1537,39 +1539,6 @@ class Jellyfin(Base):
                 'fields': 'MediaSources,Genres,ArtistItems,Path,ProductionYear,Taglines'
             }
         )
-        if url := model.get_property('radioStreamUrl'):
-            with requests.get(url, headers={"Icy-MetaData": "1"}, stream=True, timeout=5) as response:
-                response.raise_for_status()
-
-                bitrate = response.headers.get('icy-br')
-                samplerate = response.headers.get('icy-sr')
-                channels = response.headers.get('ice-channels')
-                genre = response.headers.get('icy-genre')
-
-                if icy_info := response.headers.get("icy-audio-info", ""):
-                    parsed = dict(
-                        item.split("=", 1) for item in icy_info.split(";") if "=" in item
-                    )
-
-                    if not bitrate:
-                        bitrate = parsed.get("ice-bitrate") or parsed.get("bitrate")
-                    if not samplerate:
-                        samplerate = parsed.get("ice-samplerate") or parsed.get("samplerate")
-                    if not channels:
-                        channels = parsed.get("ice-channels") or parsed.get("channels")
-
-                return models.SongDetails(
-                    id=model_id,
-                    title=song.get('Name'),
-                    starred=song.get('UserData', {}).get('IsFavorite', False),
-                    codec=response.headers.get("Content-Type", _("Unknown")),
-                    bitRate=int(bitrate) if bitrate and bitrate.isdigit() else 0,
-                    samplingRate=int(samplerate) if samplerate and samplerate.isdigit() else 0,
-                    path=url,
-                    channelCount=int(channels) if channels and channels.isdigit() else 0,
-                    genres=[{'name': genre}] if genre else [],
-                    description=response.headers.get('icy-description')
-                )
 
         # Limitations:
         # - no bpm
