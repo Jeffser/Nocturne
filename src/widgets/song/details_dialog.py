@@ -28,7 +28,7 @@ class SongDetailsDialog(Adw.Dialog):
         }
 
         property_order = [
-            "album", "artist", "artists", "musicBrainzId", "year", "duration", "starred", "discNumber", "track",
+            "description", "album", "artist", "artists", "musicBrainzId", "year", "duration", "starred", "discNumber", "track",
             "size", "contentType", "path", "codec", "suffix", "bitRate", "bitDepth", "samplingRate", "channelCount",
             "trackGain", "albumGain", "bpm", "genres"
         ]

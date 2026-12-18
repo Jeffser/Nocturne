@@ -1567,8 +1567,8 @@ class Jellyfin(Base):
                     samplingRate=int(samplerate) if samplerate and samplerate.isdigit() else 0,
                     path=url,
                     channelCount=int(channels) if channels and channels.isdigit() else 0,
-                    genres=[{'name': genre}] if genre else []
-                    #description=response.headers.get('icy-description')
+                    genres=[{'name': genre}] if genre else [],
+                    description=response.headers.get('icy-description')
                 )
 
         # Limitations:

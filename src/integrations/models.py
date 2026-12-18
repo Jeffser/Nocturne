@@ -151,6 +151,7 @@ class SongDetails(GObject.Object):
 
     id = GObject.Property(type=str)
     title = GObject.Property(type=str)
+    description = GObject.Property(type=str, nick=_("Description"))
     album = GObject.Property(type=str, nick=_("Album"))
     albumId = GObject.Property(type=str)
     artist = GObject.Property(type=str, nick=_("Display Artist"))
