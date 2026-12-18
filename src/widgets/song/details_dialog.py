@@ -28,8 +28,8 @@ class SongDetailsDialog(Adw.Dialog):
         }
 
         property_order = [
-            "album", "artist", "artists", "musicBrainzId", "year", "duration", "starred", "discNumber", "track",
-            "size", "contentType", "path", "suffix", "bitRate", "bitDepth", "samplingRate", "channelCount",
+            "description", "album", "artist", "artists", "musicBrainzId", "year", "duration", "starred", "discNumber", "track",
+            "size", "contentType", "path", "codec", "suffix", "bitRate", "bitDepth", "samplingRate", "channelCount",
             "trackGain", "albumGain", "bpm", "genres"
         ]
         order_map = {name: i for i, name in enumerate(property_order)}
@@ -47,44 +47,49 @@ class SongDetailsDialog(Adw.Dialog):
 
         for prop in property_list:
             if nick := prop.get_nick():
-                raw_value = song_details.get_property(prop.get_name())
-                if isinstance(raw_value, list):
-                    expander = Adw.ExpanderRow(
-                        title=nick
-                    )
-                    for item in raw_value:
+                if (raw_value := song_details.get_property(prop.get_name())) or isinstance(raw_value, bool):
+                    if isinstance(raw_value, list):
+                        expander = Adw.ExpanderRow(
+                            title=nick
+                        )
+                        for item in raw_value:
+                            row = Adw.ActionRow(
+                                title=item.get('name', str(item)),
+                                use_markup=False
+                            )
+                            if model_id := item.get('id'):
+                                row.set_action_name('app.show_artist')
+                                row.set_action_target_value(GLib.Variant('s', model_id))
+                                row.set_activatable(True)
+                            expander.add_row(row)
+                        self.listbox_el.append(expander)
+                    else:
+                        if prop.get_name() == 'starred':
+                            #skip favorite if it's a Navidrome radio
+                            if model := integration.loaded_models.get(model_id):
+                                if model.get_property('radioStreamUrl') and 'no-favorite-radio' in integration.limitations:
+                                    continue
                         row = Adw.ActionRow(
-                            title=item.get('name', str(item)),
+                            title=nick,
+                            subtitle=value_transformations.get(prop.get_name(), lambda val: str(val))(raw_value),
+                            css_classes=['property'],
                             use_markup=False
                         )
-                        if model_id := item.get('id'):
-                            row.set_action_name('app.show_artist')
-                            row.set_action_target_value(GLib.Variant('s', model_id))
-                            row.set_activatable(True)
-                        expander.add_row(row)
-                    self.listbox_el.append(expander)
-                else:
-                    row = Adw.ActionRow(
-                        title=nick,
-                        subtitle=value_transformations.get(prop.get_name(), lambda val: str(val))(raw_value),
-                        css_classes=['property'],
-                        use_markup=False
-                    )
-                    if prop.get_name() == 'album':
-                        if model_id := song_details.get_property('albumId'):
-                            row.set_action_name('app.show_album')
-                            row.set_action_target_value(GLib.Variant('s', model_id))
-                            row.set_activatable(True)
-                    elif prop.get_name() == 'artist':
-                        if model_id := song_details.get_property('artistId'):
-                            row.set_action_name('app.show_artist')
-                            row.set_action_target_value(GLib.Variant('s', model_id))
-                            row.set_activatable(True)
-                    elif prop.get_name() == 'musicBrainzId':
-                        if mbid := song_details.get_property('musicBrainzId'):
-                            row.set_action_name('app.visit_url')
-                            url = 'https://musicbrainz.org/recording/{}'.format(mbid)
-                            row.set_action_target_value(GLib.Variant('s', url))
-                            row.set_tooltip_text(url)
-                            row.set_activatable(True)
-                    self.listbox_el.append(row)
+                        if prop.get_name() == 'album':
+                            if model_id := song_details.get_property('albumId'):
+                                row.set_action_name('app.show_album')
+                                row.set_action_target_value(GLib.Variant('s', model_id))
+                                row.set_activatable(True)
+                        elif prop.get_name() == 'artist':
+                            if model_id := song_details.get_property('artistId'):
+                                row.set_action_name('app.show_artist')
+                                row.set_action_target_value(GLib.Variant('s', model_id))
+                                row.set_activatable(True)
+                        elif prop.get_name() == 'musicBrainzId':
+                            if mbid := song_details.get_property('musicBrainzId'):
+                                row.set_action_name('app.visit_url')
+                                url = 'https://musicbrainz.org/recording/{}'.format(mbid)
+                                row.set_action_target_value(GLib.Variant('s', url))
+                                row.set_tooltip_text(url)
+                                row.set_activatable(True)
+                        self.listbox_el.append(row)

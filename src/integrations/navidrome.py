@@ -13,6 +13,8 @@ class Navidrome(Base):
     __gtype_name__ = 'NocturneIntegrationNavidrome'
     _use_apikey_auth = False
 
+    limitations = ('no-favorite-radio',)
+
     login_page_metadata = {
         'icon-name': "opensubsonic-symbolic",
         'title': "External Server",
@@ -697,6 +699,8 @@ class Navidrome(Base):
         if model := self.loaded_models.get(model_id):
             if isinstance(model, models.Song) and model.get_property('isExternalFile'):
                 return local.Local().getSongDetails(model_id)
+            if model.get_property('radioStreamUrl'):
+                return self.getRadioDetails(model_id)
 
         song_dict = self.make_request('getSong', {
             'id': model_id,
