@@ -62,7 +62,8 @@ def __dismiss_popups(app, model_id:str=""):
 
 def __show_custom_toast(app, model_id:str, title_property:str, subtitle:str, icon_name:str=None):
     # Thread safe
-    model = app.get_property('integration').loaded_models.get(model_id)
+    integration = app.get_property('integration')
+    model = integration.loaded_models.get(model_id)
     custom_widget = Adw.ActionRow(
         title=model.get_property(title_property) if model else title_property,
         subtitle=subtitle
@@ -81,7 +82,7 @@ def __show_custom_toast(app, model_id:str, title_property:str, subtitle:str, ico
             pixel_size=32
         )
         if model:
-            if paintable := get_cover_art(model_id, "small"):
+            if paintable := integration.getCoverArtPaintable(model_id, "small"):
                 GLib.idle_add(album_art.set_from_paintable, paintable)
                 GLib.idle_add(album_art.set_pixel_size, get_cover_pixels("small"))
         GLib.idle_add(custom_widget.add_prefix, album_art)

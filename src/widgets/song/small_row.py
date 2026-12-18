@@ -3,7 +3,7 @@
 from gi.repository import GObject, Gtk, Adw, Gdk, GLib
 from ...integrations import models
 from ..containers import ContextContainer
-from ...constants import CONTEXT_SONG, get_cover_art, get_cover_size
+from ...constants import CONTEXT_SONG, get_cover_size
 
 @Gtk.Template(resource_path='/com/jeffser/Nocturne/song/small_row.ui')
 class SongSmallRow(Gtk.Button):
@@ -38,7 +38,7 @@ class SongSmallRow(Gtk.Button):
     def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
         if has_paintable:
             self.cover_el.remove_css_class('p12')
-            return get_cover_art(model_id, size)
+            return Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
         else:
             self.cover_el.add_css_class('p12')
             return Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).lookup_icon(

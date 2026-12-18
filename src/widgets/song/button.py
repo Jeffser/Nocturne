@@ -2,7 +2,7 @@
 
 from gi.repository import GObject, Gtk, Adw, GLib, Gdk, Gio
 from ...integrations import models
-from ...constants import CONTEXT_SONG, CONTEXT_ARTIST, get_cover_art, get_cover_size
+from ...constants import CONTEXT_SONG, CONTEXT_ARTIST, get_cover_size
 from ..containers import ContextContainer
 
 @Gtk.Template(resource_path='/com/jeffser/Nocturne/song/button.ui')
@@ -56,7 +56,7 @@ class SongButton(Gtk.Box):
         self.uses_icon = not has_paintable
         GLib.idle_add(self.update_size)
         if has_paintable:
-            return get_cover_art(model_id, size)
+            return Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
         else:
             return Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).lookup_icon(
                 'music-note-symbolic',

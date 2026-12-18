@@ -21,7 +21,7 @@ from gi.repository import Gtk, Adw, GLib, Gio, GObject, Pango, Gly, Gdk
 
 from . import actions
 from .integrations import models
-from .constants import SIDEBAR_MENU, SIDEBAR_DECORATION_PATH, get_cover_art
+from .constants import SIDEBAR_MENU, SIDEBAR_DECORATION_PATH
 import threading, os
 from datetime import datetime, timedelta
 
@@ -184,7 +184,7 @@ class NocturneWindow(Adw.ApplicationWindow):
         def update_row_paintable(row, model_id:str, has_paintable:bool):
             if has_paintable:
                 size = 32
-                paintable = get_cover_art(model_id, "small")
+                paintable = Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, "small")
                 classes = ['rounded-corner']
             else:
                 size = 16

@@ -2,7 +2,7 @@
 
 from gi.repository import GObject, Gtk, Adw, GLib, Gdk, Gio
 from ...integrations import models
-from ...constants import CONTEXT_PLAYLIST, get_cover_art, get_cover_size
+from ...constants import CONTEXT_PLAYLIST, get_cover_size
 from ..containers import ContextContainer
 
 @Gtk.Template(resource_path='/com/jeffser/Nocturne/playlist/row.ui')
@@ -39,16 +39,16 @@ class PlaylistRow(Adw.ActionRow):
         return ngettext("{} Song", "{} Songs", songCount).format(songCount)
 
     @Gtk.Template.Callback()
-    def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size_key:str) -> Gdk.Paintable:
+    def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
         if has_paintable:
             self.cover_el.remove_css_class('p12')
-            return get_cover_art(model_id, size_key)
+            return Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
         else:
             self.cover_el.add_css_class('p12')
             return Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).lookup_icon(
                 'playlist-symbolic',
                 None,
-                get_cover_size(size_key) / 2,
+                get_cover_size(size) / 2,
                 1,
                 Gtk.TextDirection.NONE,
                 0

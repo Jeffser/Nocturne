@@ -1,7 +1,7 @@
 # coverArt.py
 
 from gi.repository import GObject, Adw, Gtk, Gdk, GLib
-from ...constants import get_cover_art
+from ...constants import get_cover_size
 
 @Gtk.Template(resource_path='/com/jeffser/Nocturne/playing/cover_art.ui')
 class PlayingCoverArt(Gtk.Box, Adw.Swipeable):
@@ -115,7 +115,7 @@ class PlayingCoverArt(Gtk.Box, Adw.Swipeable):
     def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
         if has_paintable:
             self.cover_el.remove_css_class('p100')
-            return get_cover_art(model_id, size)
+            return Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
         else:
             self.cover_el.add_css_class('p100')
             return Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).lookup_icon(

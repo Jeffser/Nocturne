@@ -2,7 +2,7 @@
 
 from gi.repository import GObject, Gtk, Gdk, Adw, GLib
 from ...integrations import models
-from ...constants import CONTEXT_PLAYLIST, get_display_time, get_cover_art, get_cover_size
+from ...constants import CONTEXT_PLAYLIST, get_display_time, get_cover_size
 from ..containers import get_context_buttons_list
 from ..song import SongRow
 import threading, io
@@ -71,7 +71,7 @@ class PlaylistPage(Adw.NavigationPage):
     def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
         if has_paintable:
             self.cover_el.remove_css_class('p60')
-            paintable = get_cover_art(model_id, size)
+            paintable = Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
             if data := paintable.save_to_png_bytes().get_data():
                 threading.Thread(target=self.update_background, args=(data,), daemon=True).start()
             return paintable

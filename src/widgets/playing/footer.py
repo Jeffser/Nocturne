@@ -1,7 +1,7 @@
 # footer.py
 
 from gi.repository import Gtk, Adw, GLib, GObject, Gst, Gio, Gdk
-from ...constants import get_cover_art, get_cover_size
+from ...constants import get_cover_size
 
 @Gtk.Template(resource_path='/com/jeffser/Nocturne/playing/footer.ui')
 class PlayingFooter(Adw.BreakpointBin):
@@ -20,7 +20,7 @@ class PlayingFooter(Adw.BreakpointBin):
     def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
         if has_paintable:
             self.cover_el.remove_css_class('p12')
-            return get_cover_art(model_id, size)
+            return Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
         else:
             self.cover_el.add_css_class('p12')
             return Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).lookup_icon(

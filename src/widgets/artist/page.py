@@ -1,8 +1,8 @@
 # page.py
 
 from gi.repository import GObject, Gtk, Gdk, Adw, GLib, Pango, Gio
-from ...integrations import models
-from ...constants import CONTEXT_ARTIST, get_cover_art
+from ...integrations import models, secret
+from ...constants import CONTEXT_ARTIST
 from ..containers import get_context_buttons_list
 from ..song import SongSmallRow
 from ..album import AlbumButton
@@ -115,7 +115,7 @@ class ArtistPage(Adw.NavigationPage):
     @Gtk.Template.Callback()
     def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
         if has_paintable:
-            return get_cover_art(model_id, size)
+            return Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
         return None
 
     def top_song_source_changed(self, toggle_group, _):

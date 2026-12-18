@@ -3,7 +3,7 @@
 from gi.repository import GObject, Gtk, Gdk, Adw, GLib
 from ..song import SongRow
 from ...integrations import models
-from ...constants import CONTEXT_ALBUM, get_cover_art, get_cover_size
+from ...constants import CONTEXT_ALBUM, get_cover_size
 from ..containers import get_context_buttons_list
 import threading, io
 from colorthief import ColorThief
@@ -187,7 +187,8 @@ class AlbumPage(Adw.NavigationPage):
     def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
         if has_paintable:
             self.cover_el.remove_css_class('p60')
-            paintable = get_cover_art(model_id, size)
+            integration = Gtk.Application.get_default().get_property('integration')
+            paintable = integration.getCoverArtPaintable(model_id, size)
             self.update_background(paintable.save_to_png_bytes().get_data())
             return paintable
         else:

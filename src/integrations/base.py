@@ -2,7 +2,7 @@
 
 from gi.repository import GObject, GLib, Gdk, Gtk, Gio
 from . import models, secret, sql_instance
-from ..constants import get_nocturne_version, INTEGRATIONS_DIR, DATA_DIR, CACHE_DIR
+from ..constants import get_nocturne_version, INTEGRATIONS_DIR, DATA_DIR, CACHE_DIR, get_cover_size
 import requests, urllib3, time, os, json, threading, logging
 from datetime import datetime
 from requests.adapters import HTTPAdapter, Retry
@@ -370,13 +370,25 @@ class Base(GObject.Object):
         #reset models
         self.loaded_models = {}
 
+    def getCoverArtPaintable(self, model_id:str, size:str) -> GdkPaintable:
+        multiplier = 1 if self.settings.get_string('cover-quality') == "low" else 2
+        size_int = get_cover_size(size=size, dp=True) * multiplier
+
+        raw_bytes = self.get_cache_image(model_id, size_int)
+        if raw_bytes:
+            try:
+                gbytes = GLib.Bytes.new(raw_bytes)
+                return Gdk.Texture.new_from_bytes(gbytes)
+            except Exception as e:
+                logger.error(f"can't convert image from {model_id} (size {size_int}): {e}")
+
     def getCoverArtBytes(self, model_id:str, size:int) -> bytes:
         # Used to send bytes to different parts of the codebase instead of full paintables, also called by getCoverArt
         logger.warning('method not implemented')
         return b''
 
     def updateCoverArt(self, model_id:str):
-        # update both gdkPaintable and gdkPaintableBig
+        # fetch coverArt for the cache
         logger.warning('method not implemented')
 
     def getCoverArtUrl(self, model_id:str) -> str:
