@@ -91,7 +91,11 @@ class SongRow(Adw.ActionRow):
 
     @Gtk.Template.Callback()
     def format_starred_visibility(self, obj, isExternalFile:bool, radioStreamUrl:str) -> bool:
-        return not isExternalFile and not radioStreamUrl
+        if radioStreamUrl:
+            integration = Gtk.Application.get_default().get_property('integration')
+            if 'no-favorite-radio' in integration.limitations:
+                return False
+        return not isExternalFile
 
     @Gtk.Template.Callback()
     def format_activatable(self, obj, currentSongId:str) -> bool:
