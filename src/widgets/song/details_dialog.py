@@ -29,7 +29,7 @@ class SongDetailsDialog(Adw.Dialog):
 
         property_order = [
             "album", "artist", "artists", "musicBrainzId", "year", "duration", "starred", "discNumber", "track",
-            "size", "contentType", "path", "suffix", "bitRate", "bitDepth", "samplingRate", "channelCount",
+            "size", "contentType", "path", "codec", "suffix", "bitRate", "bitDepth", "samplingRate", "channelCount",
             "trackGain", "albumGain", "bpm", "genres"
         ]
         order_map = {name: i for i, name in enumerate(property_order)}
