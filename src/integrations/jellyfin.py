@@ -1561,7 +1561,8 @@ class Jellyfin(Base):
             genres=[{'name': genre} for genre in song.get('Genres', [])],
             artists=[{'name': art.get('Name'), 'id': art.get('Id')} for art in song.get('ArtistItems', [])],
             trackGain=song.get('NormalizationGain', 0.0),
-            albumGain=song.get('NormalizationGain', 0.0)
+            albumGain=song.get('AlbumNormalizationGain', 0.0),
+            channelCount=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('Channels', 1)
         )
 
     def getServerInformation(self) -> dict:
