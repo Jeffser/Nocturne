@@ -390,16 +390,16 @@ def player_toggle(app):
     if success:
         if state == Gst.State.PLAYING:
             # Pause the song
-            app.player.gst.set_state(Gst.State.PAUSED)
+            app.player.pause()
         else:
             # Play the song
-            app.player.gst.set_state(Gst.State.PLAYING)
+            app.player.play()
 
 def player_play(app):
-    app.player.gst.set_state(Gst.State.PLAYING)
+    app.player.play()
 
 def player_pause(app):
-    app.player.gst.set_state(Gst.State.PAUSED)
+    app.player.pause()
 
 def player_next(app):
     app.player.handle_song_change_request("next")
