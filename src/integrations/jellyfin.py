@@ -1586,17 +1586,17 @@ class Jellyfin(Base):
             size=song.get('MediaSources', [{}])[0].get('Size', 0),
             suffix=song.get('MediaSources', [{}])[0].get('Container', _("Unknown")),
             starred=song.get('UserData', {}).get('IsFavorite', False),
-            duration=song.get('RunTimeTicks', 1) / 10_000_000,
-            bitRate=song.get('MediaSources', [{}])[0].get('Bitrate', 1) / 1000,
+            duration=song.get('RunTimeTicks', 0) / 10_000_000,
+            bitRate=song.get('MediaSources', [{}])[0].get('Bitrate', 0) / 1000,
             bitDepth=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('BitDepth', 0),
-            samplingRate=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('SampleRate', 1),
+            samplingRate=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('SampleRate', 0),
             path=song.get('Path'),
             discNumber=song.get('ParentIndexNumber', 0),
             genres=[{'name': genre} for genre in song.get('Genres', [])],
             artists=[{'name': art.get('Name'), 'id': art.get('Id')} for art in song.get('ArtistItems', [])],
             trackGain=song.get('NormalizationGain', 0.0),
             albumGain=song.get('AlbumNormalizationGain', 0.0),
-            channelCount=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('Channels', 1)
+            channelCount=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('Channels', 0)
         )
 
     def getServerInformation(self) -> dict:
