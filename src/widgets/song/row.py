@@ -122,11 +122,12 @@ class SongRow(Adw.ActionRow):
             context_dict['rating']['value'] = integration.loaded_models.get(self.id).get_property('userRating')
 
         if not (self.get_property('model').get_property('radioStreamUrl') and not self.get_property('draggable')):
-            del context_dict["edit-radio"]
-            del context_dict["delete-radio"]
+            context_dict.pop("edit-radio", None)
+            context_dict.pop("delete-radio", None)
 
-        if not integration or ("edit" in context_dict and 'no-edit-radio' in integration.limitations):
-            del context_dict["edit-radio"]
+        if 'readonly-radios' in integration.limitations:
+            context_dict.pop("edit-radio", None)
+            context_dict.pop("delete-radio", None)
 
         if not integration or ('no-downloads' in integration.limitations or self.get_property('model').get_property('radioStreamUrl')):
             del context_dict["download"]
