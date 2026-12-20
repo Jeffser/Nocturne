@@ -19,11 +19,46 @@ def __show_page(app, page:Adw.NavigationPage):
                 return
         GLib.idle_add(Widgets.PageDialog(page).present, active_window)
     else:
-        GLib.idle_add(active_window.main_bottom_sheet.set_open, False)
-        GLib.idle_add(active_window.main_split_view.set_show_content, True)
+        __dismiss_popups(app)
         GLib.idle_add(active_window.main_navigationview.push, page)
-        for dialog in active_window.get_dialogs():
-            GLib.idle_add(dialog.close)
+
+def __should_show_page(app, model_id):
+    # check if model_id matches the navigation view visible page's id or
+    # if the navigation view's previous page matches model_id
+    active_window = app.props.active_window
+    if active_window.__gtype_name__ != 'NocturnePopoutWindow':
+        current = active_window.main_navigationview.get_visible_page()
+        previous = active_window.main_navigationview.get_previous_page(current) if current else None
+        if previous is not None and getattr(previous, "id", "None") == model_id:
+            return False
+        if getattr(active_window.main_navigationview.get_visible_page(), "id", None) == model_id:
+            return False
+    return True
+
+
+def __dismiss_popups(app, model_id:str=""):
+    # dismiss dialogs, bottom sheet, and pop the visible page from the
+    # navigation view if the model_id matches the page up one level in the stack
+    def run():
+        active_window = app.props.active_window
+        if active_window.__gtype_name__ == 'NocturnePopoutWindow':
+            return
+
+        active_window.main_bottom_sheet.set_open(False)
+        active_window.main_split_view.set_show_content(True)
+        for dialog in list(active_window.get_dialogs()):
+            if dialog.get_mapped():
+                dialog.close()
+        if model_id:
+            current = active_window.main_navigationview.get_visible_page()
+            previous = active_window.main_navigationview.get_previous_page(current) if current else None
+            if previous is not None and getattr(previous, "id", "") == model_id:
+                active_window.main_navigationview.pop()
+
+    if threading.current_thread() == threading.main_thread():
+        run()
+    else:
+        GLib.idle_add(run)
 
 def __show_custom_toast(app, model_id:str, title_property:str, subtitle:str, icon_name:str=None):
     # Thread safe
@@ -575,12 +610,18 @@ def show_song_details(app, model_id):
 # -- ALBUM --
 
 def show_album(app, model_id:str):
-    __show_page(app, Widgets.AlbumPage(model_id))
+    if __should_show_page(app, model_id):
+        __show_page(app, Widgets.AlbumPage(model_id))
+    else:
+        __dismiss_popups(app, model_id)
 
 def show_album_from_song(app, model_id:str):
     if model := app.get_property('integration').loaded_models.get(model_id):
         if album_id := model.get_property('albumId'):
-            __show_page(app, Widgets.AlbumPage(album_id))
+            if __should_show_page(app, album_id):
+                __show_page(app, Widgets.AlbumPage(album_id))
+            else:
+                __dismiss_popups(app, album_id)
 
 def play_album(app, model_id:str):
     integration = app.get_property('integration')
@@ -613,7 +654,10 @@ def play_album_shuffle(app, model_id:str):
 # -- PLAYLIST --
 
 def show_playlist(app, model_id:str):
-    __show_page(app, Widgets.PlaylistPage(model_id))
+    if __should_show_page(app, model_id):
+        __show_page(app, Widgets.PlaylistPage(model_id))
+    else:
+        __dismiss_popups(app, model_id)
 
 def play_playlist(app, model_id:str):
     integration = app.get_property('integration')
@@ -780,22 +824,34 @@ def delete_playlist(app, model_id:str):
 # -- ARTIST --
 
 def show_artist(app, model_id:str):
-    __show_page(app, Widgets.ArtistPage(model_id))
+    if __should_show_page(app, model_id):
+        __show_page(app, Widgets.ArtistPage(model_id))
+    else:
+        __dismiss_popups(app, model_id)
 
 def show_artist_from_song(app, model_id:str):
     if model := app.get_property('integration').loaded_models.get(model_id):
         if artist_id := model.get_property('artistId'):
-            __show_page(app, Widgets.ArtistPage(artist_id))
+            if __should_show_page(app, artist_id):
+                __show_page(app, Widgets.ArtistPage(artist_id))
+            else:
+                __dismiss_popups(app, artist_id)
 
 def show_artist_from_album(app, model_id:str):
     integration = app.get_property('integration')
     integration.verifyAlbum(model_id, force_update=True, use_threading=False)
     if model := integration.loaded_models.get(model_id):
         if artist_id := model.get_property('artistId'):
-            __show_page(app, Widgets.ArtistPage(artist_id))
+            if __should_show_page(app, artist_id):
+                __show_page(app, Widgets.ArtistPage(artist_id))
+            else:
+                __dismiss_popups(app, artist_id)
         elif artists := model.get_property('artists'):
             if artist_id := artists[0].get('id'):
-                __show_page(app, Widgets.ArtistPage(artist_id))
+                if __should_show_page(app, artist_id):
+                    __show_page(app, Widgets.ArtistPage(artist_id))
+                else:
+                    __dismiss_popups(app, artist_id)
 
 def play_shuffle_artist(app, model_id:str):
     integration = app.get_property('integration')
