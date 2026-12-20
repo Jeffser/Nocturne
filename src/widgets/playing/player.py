@@ -159,16 +159,16 @@ class PlayerMprisAdapter(MprisAdapter):
         pass
 
     def pause(self):
-        self.player.gst_player.gst.set_state(Gst.State.PAUSED)
+        self.player.gst_player.pause()
 
     def play(self):
-        self.player.gst_player.gst.set_state(Gst.State.PLAYING)
+        self.player.gst_player.play()
 
     def previous(self):
         self.player.handle_song_change_request("previous")
 
     def resume(self):
-        self.player.gst_player.gst.set_state(Gst.State.PLAYING)
+        self.player.gst_player.play()
 
     def seek(self, time:Position, track_id: DbusObj | None = None):
         self.player.gst_player.gst.seek_simple(
@@ -363,6 +363,16 @@ class Player(GObject.Object):
         self.settings.connect('changed::discord-rpc-client-id', lambda *_: self.discord_rpc.update())
         self.connect_to_state('songId', self.song_changed)
 
+    def pause(self):
+        if self.currentSong.get_property('radioStreamUrl'):
+            self.gst.set_state(Gst.State.READY)
+            self.update_listeners(is_playing=False)
+        else:
+            self.gst.set_state(Gst.State.PAUSED)
+
+    def play(self):
+        self.gst.set_state(Gst.State.PLAYING)
+
     def connect_to_state(self, parameter:str, callback:callable):
         self.connect(
             "notify::{}".format(parameter),
@@ -527,27 +537,7 @@ class Player(GObject.Object):
             old_state, new_state, pending_state = message.parse_state_changed()
             if pending_state == Gst.State.VOID_PENDING and new_state != Gst.State.READY:
                 if not self.get_property('seeking'):
-                    is_playing = new_state == Gst.State.PLAYING
-                    self.set_property("buttonState", 'pause' if is_playing else 'play')
-                    success, position = self.gst.query_position(Gst.Format.TIME)
-                    if success:
-                        seconds = position / Gst.SECOND
-                        self.set_property('positionSeconds', seconds)
-                    self.event_adapter.emit_changes(self.event_adapter.mpris.player, changes=['Metadata', 'PlaybackStatus'])
-                    self.discord_rpc.update()
-                    if is_playing:
-                        if not self.report_timer:
-                            self.report_timer = GLib.timeout_add_seconds(10, self.update_report)
-                        if not self.playtime_timer:
-                            self.playtime_timer = GLib.timeout_add_seconds(1, self.update_playtime)
-                    else:
-                        if self.report_timer:
-                            GLib.source_remove(self.report_timer)
-                            self.report_timer = None
-                        if self.playtime_timer:
-                            GLib.source_remove(self.playtime_timer)
-                            self.playtime_timer = None
-                    self.update_report(not is_playing)
+                    self.update_listeners(new_state == Gst.State.PLAYING)
 
     def handle_message_tag(self, bus, message):
         if integration := self.get_property('application').get_property('integration'):
@@ -579,6 +569,28 @@ class Player(GObject.Object):
 
                         if emit_changes:
                             self.event_adapter.emit_changes(self.event_adapter.mpris.player, changes=['Metadata', 'PlaybackStatus'])
+
+    def update_listeners(self, is_playing:bool):
+        self.set_property("buttonState", 'pause' if is_playing else 'play')
+        success, position = self.gst.query_position(Gst.Format.TIME)
+        if success:
+            seconds = position / Gst.SECOND
+            self.set_property('positionSeconds', seconds)
+        self.event_adapter.emit_changes(self.event_adapter.mpris.player, changes=['Metadata', 'PlaybackStatus'])
+        self.discord_rpc.update()
+        if is_playing:
+            if not self.report_timer:
+                self.report_timer = GLib.timeout_add_seconds(10, self.update_report)
+            if not self.playtime_timer:
+                self.playtime_timer = GLib.timeout_add_seconds(1, self.update_playtime)
+        else:
+            if self.report_timer:
+                GLib.source_remove(self.report_timer)
+                self.report_timer = None
+            if self.playtime_timer:
+                GLib.source_remove(self.playtime_timer)
+                self.playtime_timer = None
+        self.update_report(not is_playing)
 
     def update_playtime(self):
         self.props.playtimeSeconds += 1
@@ -751,10 +763,10 @@ class Player(GObject.Object):
                             self.gst.set_state(Gst.State.READY)
                             self.gst.set_property('uri', stream_url)
                         if self.pause_next_change:
-                            self.gst.set_state(Gst.State.PAUSED)
+                            self.pause()
                             self.pause_next_change = False
                         else:
-                            self.gst.set_state(Gst.State.PLAYING)
+                            self.play()
 
                         # Model stuff
                         if model := integration.loaded_models.get(song_id):

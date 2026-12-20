@@ -42,8 +42,9 @@ class Spectrum(Gtk.DrawingArea):
             if app := root.get_application():
                 if player := app.get_property('player'):
                     if magnitudes_dict := player.get_property('magnitudes'):
-                        if next_timestamp := min((k for k in magnitudes_dict if k >= timestamp), default=None):
-                            self.target_magnitudes = magnitudes_dict.get(next_timestamp)
+                        if next_timestamp := min((k for k in list(magnitudes_dict) if k >= timestamp), default=None):
+                            if target := magnitudes_dict.get(next_timestamp, []):
+                                self.target_magnitudes = target
 
     def on_tick(self):
         if self.get_visible():
@@ -140,5 +141,8 @@ class Spectrum(Gtk.DrawingArea):
     def playback_changed(self, playbackState:str):
         if playbackState == "play":
             self.stopped = True
+
+            #ensure bars drop if next timestamp isn't reached when stopped
+            self.target_magnitudes = [0] * self.settings.get_value('visualizer-bar-n').unpack()
         else:
             self.stopped = False

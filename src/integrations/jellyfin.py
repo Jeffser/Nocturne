@@ -1326,10 +1326,7 @@ class Jellyfin(Base):
         radios = self.make_request(
             action='LiveTv/Channels',
             mode='GET',
-            params={
-                "userId": self.get_property("userId"),
-                "type": "Radio"
-            }
+            params={"type": "Radio"}
         ).get('Items', [])
 
         id_list = []
@@ -1345,18 +1342,16 @@ class Jellyfin(Base):
                     "id": radio_id,
                     "title": radio.get("Name"),
                     "duration": -1,
-                    "coverArt": cover_art
+                    "coverArt": cover_art,
+                    "starred": radio.get('UserData', {}).get('IsFavorite', False)
                 }
 
                 raw_url = None
-                radio_metadata = test_radio = self.make_request(
+                radio_metadata = self.make_request(
                     action='Items/{id}/PlaybackInfo',
                     action_keys={'id': radio.get('Id')},
-                    params={
-                        "fields": "Path",
-                        "userId": self.get_property("userId")
-                    }
                 ).get('MediaSources', [])
+
                 if len(radio_metadata) > 0:
                     raw_url = radio_metadata[0].get('Path')
                 if not raw_url:
@@ -1528,6 +1523,8 @@ class Jellyfin(Base):
         if model := self.loaded_models.get(model_id):
             if isinstance(model, models.Song) and model.get_property('isExternalFile'):
                 return local.Local().getSongDetails(model_id)
+            if model.get_property('radioStreamUrl'):
+                return self.getRadioDetails(model_id)
 
         song = self.make_request(
             action='Users/{userId}/Items/{id}',
@@ -1537,6 +1534,7 @@ class Jellyfin(Base):
                 'fields': 'MediaSources,Genres,ArtistItems,Path,ProductionYear,Taglines'
             }
         )
+
         # Limitations:
         # - no bpm
         return models.SongDetails(
@@ -1550,18 +1548,20 @@ class Jellyfin(Base):
             track=song.get('IndexNumber', 0),
             year=song.get('ProductionYear', 0),
             size=song.get('MediaSources', [{}])[0].get('Size', 0),
-            suffix=song.get('MediaSources', [{}])[0].get('Container', _("Unknown")),
             starred=song.get('UserData', {}).get('IsFavorite', False),
-            duration=song.get('RunTimeTicks', 1) / 10_000_000,
-            bitRate=song.get('MediaSources', [{}])[0].get('Bitrate', 1) / 1000,
-            bitDepth=song.get('MediaSources', [{}])[0].get('MediaStreams', [{}])[0].get('BitDepth', 0),
-            samplingRate=song.get('MediaSources', [{}])[0].get('MediaStreams', [{}])[0].get('SampleRate', 1),
+            duration=song.get('RunTimeTicks', 0) / 10_000_000,
+            bitRate=song.get('MediaSources', [{}])[0].get('Bitrate', 0) / 1000,
+            bitDepth=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('BitDepth', 0),
+            samplingRate=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('SampleRate', 0),
+            codec=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('Codec', ''),
+            suffix=song.get('MediaSources', [{}])[0].get('Container', ''),
             path=song.get('Path'),
             discNumber=song.get('ParentIndexNumber', 0),
             genres=[{'name': genre} for genre in song.get('Genres', [])],
             artists=[{'name': art.get('Name'), 'id': art.get('Id')} for art in song.get('ArtistItems', [])],
             trackGain=song.get('NormalizationGain', 0.0),
-            albumGain=song.get('NormalizationGain', 0.0)
+            albumGain=song.get('AlbumNormalizationGain', 0.0),
+            channelCount=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('Channels', 0)
         )
 
     def getServerInformation(self) -> dict:

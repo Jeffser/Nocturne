@@ -151,6 +151,7 @@ class SongDetails(GObject.Object):
 
     id = GObject.Property(type=str, default="")
     title = GObject.Property(type=str, default="")
+    description = GObject.Property(type=str, nick=_("Description"))
     album = GObject.Property(type=str, nick=_("Album"))
     albumId = GObject.Property(type=str, default="")
     artist = GObject.Property(type=str, nick=_("Display Artist"))
@@ -159,6 +160,7 @@ class SongDetails(GObject.Object):
     track = GObject.Property(type=int, nick=_("Track Number"))
     year = GObject.Property(type=int, nick=_("Year"))
     size = GObject.Property(type=int, nick=_("Size"))
+    codec = GObject.Property(type=str, nick=_("Codec"))
     suffix = GObject.Property(type=str, nick=_("Suffix"))
     starred = GObject.Property(type=bool, default=False, nick=_("Favorite"))
     duration = GObject.Property(type=int, nick=_("Duration"))
