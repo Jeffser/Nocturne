@@ -27,7 +27,7 @@ class SongDetailsDialog(Adw.Dialog):
         }
 
         property_order = [
-            "description", "album", "artist", "artists", "musicBrainzId", "year", "duration", "starred", "discNumber", "track",
+            "description", "album", "artist", "artists", "musicBrainzId", "year", "duration", "starred", "playCount", "discNumber", "track",
             "size", "contentType", "path", "codec", "suffix", "bitRate", "bitDepth", "samplingRate", "channelCount",
             "trackGain", "albumGain", "bpm", "genres"
         ]
@@ -46,7 +46,7 @@ class SongDetailsDialog(Adw.Dialog):
 
         for prop in property_list:
             if nick := prop.get_nick():
-                if (raw_value := song_details.get_property(prop.get_name())) or isinstance(raw_value, bool):
+                if (raw_value := song_details.get_property(prop.get_name())) or isinstance(raw_value, bool) or prop.get_name() == 'playCount':
                     if isinstance(raw_value, list):
                         expander = Adw.ExpanderRow(
                             title=nick
@@ -63,10 +63,10 @@ class SongDetailsDialog(Adw.Dialog):
                             expander.add_row(row)
                         self.listbox_el.append(expander)
                     else:
-                        if prop.get_name() == 'starred':
-                            #skip favorite if it's a Navidrome radio
+                        if prop.get_name() == 'starred' or prop.get_name() == 'playCount':
+                            #skip favorite and playCount if it's a Navidrome radio
                             if model := integration.loaded_models.get(self.id):
-                                if model.get_property('radioStreamUrl') and 'no-favorite-radio' in integration.limitations:
+                                if model.get_property('radioStreamUrl') and 'no-radio-userdata' in integration.limitations:
                                     continue
                         row = Adw.ActionRow(
                             title=nick,

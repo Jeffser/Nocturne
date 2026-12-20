@@ -40,7 +40,7 @@ class RadiosPage(Adw.NavigationPage):
         # call in different thread
         integration = Gtk.Application.get_default().get_property('integration')
         self.add_radio_button.set_visible('readonly-radios' not in integration.limitations)
-        self.filter_button.set_visible('no-favorite-radio' not in integration.limitations)
+        self.filter_button.set_visible('no-radio-userdata' not in integration.limitations)
 
         if len(list(self.list_el)) <= 1:
             GLib.idle_add(self.main_stack.set_visible_child_name, 'loading')
