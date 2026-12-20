@@ -140,5 +140,8 @@ class Spectrum(Gtk.DrawingArea):
     def playback_changed(self, playbackState:str):
         if playbackState == "play":
             self.stopped = True
+
+            #ensure bars drop if next timestamp isn't reached when stopped
+            self.target_magnitudes = [0] * self.settings.get_value('visualizer-bar-n').unpack()
         else:
             self.stopped = False
