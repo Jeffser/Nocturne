@@ -289,18 +289,17 @@ class SongRow(Adw.ActionRow):
             })
             self.get_root().activate_action("app.remove_songs_from_playlist", target_value)
             queue.list_el.remove(self)
-        elif root := self.get_root:
-            if app := root.get_application():
-                if player := app.get_property('player'):
-                    if self.id == player.get_property('songId'):
-                        all_ids = queue.get_all_ids()
-                        if len(all_ids) > 1:
-                            next_index = all_ids.index(self.id) + 1
-                            if len(all_ids) <= next_index:
-                                next_index = 0
-                            player.set_property('songId', all_ids[next_index])
-                        else:
-                            player.set_property('songId', None)
+        else:
+            player = Gtk.Application.get_default().get_property('player')
+            if self.id == player.get_property('songId'):
+                all_ids = queue.get_all_ids()
+                if len(all_ids) > 1:
+                    next_index = all_ids.index(self.id) + 1
+                    if len(all_ids) <= next_index:
+                        next_index = 0
+                    player.set_property('songId', all_ids[next_index])
+                else:
+                    player.set_property('songId', None)
             queue.list_el.remove(self)
 
     @Gtk.Template.Callback()
