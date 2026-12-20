@@ -221,6 +221,12 @@
 	  <key name="default-view-mode-playlists" type="s">
 	    <default>'list'</default>
 	  </key>
+	  <key name="default-sort-mode-radios" type="s">
+	    <default>'title'</default>
+	  </key>
+	  <key name="default-filter-favs-only-radios" type="b">
+	    <default>false</default>
+	  </key>
 	  <key name="default-view-mode-top-songs" type="s">
 	    <default>'instance'</default>
 	  </key>
