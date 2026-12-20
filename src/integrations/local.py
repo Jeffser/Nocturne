@@ -657,6 +657,9 @@ class Local(Base):
 
     def getSongDetails(self, model_id:str) -> models.SongDetails:
         if model := self.loaded_models.get(model_id):
+            if model.get_property('radioStreamUrl'):
+                return self.getRadioDetails(model_id)
+
             tag = TinyTag.get(model.get_property('path'))
 
             # Limitations:
