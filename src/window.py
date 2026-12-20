@@ -17,7 +17,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from gi.repository import Gtk, Adw, GLib, Gio, GObject, Pango, Gly
+from gi.repository import Gtk, Adw, GLib, Gio, GObject, Pango, Gly, Gdk
 
 from . import actions
 from .integrations import models
@@ -182,14 +182,30 @@ class NocturneWindow(Adw.ApplicationWindow):
             self.update_loading_message(integration)
 
         def update_row_paintable(row, paintable):
+            if paintable:
+                size = 32
+                classes = ['rounded-corner']
+            else:
+                size = 16
+                paintable = Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).lookup_icon(
+                    'playlist-symbolic',
+                    None,
+                    size,
+                    1,
+                    Gtk.TextDirection.NONE,
+                    0
+                )
+                classes = ['p8', 'card']
+
             picture = Gtk.Image(
                 paintable=paintable,
                 margin_top=2,
                 margin_bottom=2,
-                height_request=32,
-                pixel_size=32,
+                height_request=size,
+                width_request=size,
+                pixel_size=size,
                 overflow=Gtk.Overflow.HIDDEN,
-                css_classes=['rounded-corner']
+                css_classes=classes
             )
             row.set_prefix(picture)
 
