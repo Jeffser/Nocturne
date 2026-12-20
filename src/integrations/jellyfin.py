@@ -1326,10 +1326,7 @@ class Jellyfin(Base):
         radios = self.make_request(
             action='LiveTv/Channels',
             mode='GET',
-            params={
-                "userId": self.get_property("userId"),
-                "type": "Radio"
-            }
+            params={"type": "Radio"}
         ).get('Items', [])
 
         id_list = []
@@ -1345,18 +1342,16 @@ class Jellyfin(Base):
                     "id": radio_id,
                     "title": radio.get("Name"),
                     "duration": -1,
-                    "coverArt": cover_art
+                    "coverArt": cover_art,
+                    "starred": radio.get('UserData', {}).get('IsFavorite', False)
                 }
 
                 raw_url = None
-                radio_metadata = test_radio = self.make_request(
+                radio_metadata = self.make_request(
                     action='Items/{id}/PlaybackInfo',
                     action_keys={'id': radio.get('Id')},
-                    params={
-                        "fields": "Path",
-                        "userId": self.get_property("userId")
-                    }
                 ).get('MediaSources', [])
+
                 if len(radio_metadata) > 0:
                     raw_url = radio_metadata[0].get('Path')
                 if not raw_url:
