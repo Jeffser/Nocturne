@@ -42,8 +42,9 @@ class Spectrum(Gtk.DrawingArea):
             if app := root.get_application():
                 if player := app.get_property('player'):
                     if magnitudes_dict := player.get_property('magnitudes'):
-                        if next_timestamp := min((k for k in magnitudes_dict if k >= timestamp), default=None):
-                            self.target_magnitudes = magnitudes_dict.get(next_timestamp)
+                        if next_timestamp := min((k for k in list(magnitudes_dict) if k >= timestamp), default=None):
+                            if target := magnitudes_dict.get(next_timestamp, []):
+                                self.target_magnitudes = target
 
     def on_tick(self):
         if self.get_visible():
