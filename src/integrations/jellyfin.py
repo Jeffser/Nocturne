@@ -1390,7 +1390,8 @@ class Jellyfin(Base):
                     "title": radio.get("Name"),
                     "duration": -1,
                     "coverArt": cover_art,
-                    "starred": radio.get('UserData', {}).get('IsFavorite', False)
+                    "starred": radio.get('UserData', {}).get('IsFavorite', False),
+                    "playCount": radio.get("UserData", {}).get("PlayCount")
                 }
 
                 raw_url = None

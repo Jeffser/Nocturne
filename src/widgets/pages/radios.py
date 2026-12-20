@@ -15,6 +15,10 @@ class RadiosPage(Adw.NavigationPage):
     list_el = Gtk.Template.Child()
 
     def __init__(self):
+        settings = Gio.Settings(schema_id="com.jeffser.Nocturne")
+        default_str = "title"
+        #if settings.get_string('default-view-mode-top-songs') == 'listenbrainz':
+        #    default_str = "listenbrainz"
         #Create popover actions
         self.action_group = Gio.SimpleActionGroup.new()
         favorites_check = Gio.SimpleAction.new_stateful(
@@ -22,6 +26,14 @@ class RadiosPage(Adw.NavigationPage):
         )
         favorites_check.connect("activate", self.on_favorites_toggled)
         self.action_group.add_action(favorites_check)
+        self.action_group.add_action(favorites_check)
+        sort_radios = Gio.SimpleAction.new_stateful(
+            "sort-order",
+            GLib.VariantType.new('s'),
+            GLib.Variant.new_string(default_str)
+        )
+        sort_radios.connect("activate", self.on_sort_changed)
+        self.action_group.add_action(sort_radios)
         self.insert_action_group("sort", self.action_group)
 
     def load(self):
@@ -75,3 +87,32 @@ class RadiosPage(Adw.NavigationPage):
         else:
             self.filter_button.remove_css_class("accent")
         self.filter_rows()
+
+    def on_sort_changed(self, action, parameter):
+        requested_choice = parameter.get_string()
+        action.set_state(parameter)
+        if requested_choice == "title":
+            self.list_el.set_sort_func(self.title_sort_func)
+        elif requested_choice == "playCount":
+            self.list_el.set_sort_func(self.play_count_sort_func)
+
+    def play_count_sort_func(self, r1, r2):
+        radioN1 = 0
+        radioN2 = 0
+        integration = Gtk.Application.get_default().get_property('integration')
+        if model1 := integration.loaded_models.get(r1.id):
+            radioN1 = model1.get_property('playCount')
+        if model2 := integration.loaded_models.get(r2.id):
+            radioN2 = model2.get_property('playCount')
+        return radioN2 - radioN1
+
+    def title_sort_func(self, r1, r2):
+        radioN1 = ""
+        radioN2 = ""
+        integration = Gtk.Application.get_default().get_property('integration')
+        if model1 := integration.loaded_models.get(r1.id):
+            radioN1 = model1.get_property('title').casefold()
+        if model2 := integration.loaded_models.get(r2.id):
+            radioN2 = model2.get_property('title').casefold()
+
+        return GLib.utf8_collate(radioN1, radioN2)

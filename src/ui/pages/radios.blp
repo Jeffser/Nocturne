@@ -80,4 +80,17 @@ menu filter_menu {
       action: "sort.favorites-only";
     }
   }
+  section sort_section_el {
+    label: _("Sort");
+    item {
+      label: _("Name");
+      action: "sort.sort-order";
+      target: "title";
+    }
+    item {
+      label: _("Top Plays");
+      action: "sort.sort-order";
+      target: "playCount";
+    }
+  }
 }
