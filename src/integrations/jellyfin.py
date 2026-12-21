@@ -159,7 +159,7 @@ class Jellyfin(Base):
         'title': _("Jellyfin"),
         'subtitle': _("Use an existing Jellyfin instance")
     }
-    limitations = ('no-edit-radio',)
+    limitations = ('readonly-radios',)
     cache_actions = {
         'deleted-radios': []
     }

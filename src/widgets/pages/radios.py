@@ -9,13 +9,16 @@ class RadiosPage(Adw.NavigationPage):
     __gtype_name__ = 'NocturneRadiosPage'
 
     main_stack = Gtk.Template.Child()
+    add_radio_el = Gtk.Template.Child()
     list_el = Gtk.Template.Child()
 
     def load(self):
         # call in different thread
+        integration = Gtk.Application.get_default().get_property('integration')
+        self.add_radio_el.set_visible('readonly-radios' not in integration.limitations)
+
         if len(list(self.list_el)) <= 1:
             GLib.idle_add(self.main_stack.set_visible_child_name, 'loading')
-            integration = Gtk.Application.get_default().get_property('integration')
             radios = integration.getInternetRadioStations()
             GLib.idle_add(self.reset)
             for id in radios:
