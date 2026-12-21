@@ -27,6 +27,7 @@ class PlaylistsPage(Adw.NavigationPage):
             "active-name",
             Gio.SettingsBindFlags.DEFAULT
         )
+        self.list_el.set_sort_func(self.title_sort_func)
         self.scrolledwindow.get_vadjustment().connect('notify::upper', lambda va, ud: GLib.timeout_add(1000, self.check_scrollbar, va))
 
     def check_scrollbar(self, adjustment):
@@ -50,6 +51,13 @@ class PlaylistsPage(Adw.NavigationPage):
             self.reload()
         Adw.NavigationPage.do_showing(self)
 
+    def sort(self):
+        self.list_el.invalidate_sort()
+
+    def title_sort_func(self, row1, row2):
+        title1 = row1.get_title() or ""
+        title2 = row2.get_title() or ""
+        return (title1.casefold() > title2.casefold()) - (title1.casefold() < title2.casefold())
 
     def reset(self):
         self.list_el.remove_all()

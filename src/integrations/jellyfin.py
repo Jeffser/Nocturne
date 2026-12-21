@@ -1441,6 +1441,8 @@ class Jellyfin(Base):
             mode="POST",
             json={"name": name}
         )
+        if response.get('state', '') == "ok":
+            self.loaded_models.get(playlistId).set_property("name", name)
         return response.get('state', '') == "ok"
 
     def updatePlaylist(self, playlistId:str, songIdToAdd:list=[], songIndexToRemove:list=[]) -> bool:
