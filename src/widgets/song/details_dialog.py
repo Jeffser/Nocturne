@@ -56,16 +56,16 @@ class SongDetailsDialog(Adw.Dialog):
                                 title=item.get('name', str(item)),
                                 use_markup=False
                             )
-                            if model_id := item.get('id'):
+                            if item_id := item.get('id'):
                                 row.set_action_name('app.show_artist')
-                                row.set_action_target_value(GLib.Variant('s', model_id))
+                                row.set_action_target_value(GLib.Variant('s', item_id))
                                 row.set_activatable(True)
                             expander.add_row(row)
                         self.listbox_el.append(expander)
                     else:
                         if prop.get_name() == 'starred':
                             #skip favorite if it's a Navidrome radio
-                            if model := integration.loaded_models.get(model_id):
+                            if model := integration.loaded_models.get(self.id):
                                 if model.get_property('radioStreamUrl') and 'no-favorite-radio' in integration.limitations:
                                     continue
                         row = Adw.ActionRow(
@@ -75,14 +75,14 @@ class SongDetailsDialog(Adw.Dialog):
                             use_markup=False
                         )
                         if prop.get_name() == 'album':
-                            if model_id := song_details.get_property('albumId'):
+                            if album_id := song_details.get_property('albumId'):
                                 row.set_action_name('app.show_album')
-                                row.set_action_target_value(GLib.Variant('s', model_id))
+                                row.set_action_target_value(GLib.Variant('s', album_id))
                                 row.set_activatable(True)
                         elif prop.get_name() == 'artist':
-                            if model_id := song_details.get_property('artistId'):
+                            if artist_id := song_details.get_property('artistId'):
                                 row.set_action_name('app.show_artist')
-                                row.set_action_target_value(GLib.Variant('s', model_id))
+                                row.set_action_target_value(GLib.Variant('s', artist_id))
                                 row.set_activatable(True)
                         elif prop.get_name() == 'musicBrainzId':
                             if mbid := song_details.get_property('musicBrainzId'):
