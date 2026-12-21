@@ -55,6 +55,7 @@ class Artist(GObject.Object):
     biography = GObject.Property(type=str, default="")
     similarArtist = GObject.Property(type=GObject.TYPE_PYOBJECT) #list
     userRating = GObject.Property(type=int)
+    musicBrainzId = GObject.Property(type=str)
 
     verified = GObject.Property(type=bool, default=False)
 
@@ -130,6 +131,7 @@ class Song(GObject.Object):
     radioStreamUrl = GObject.Property(type=str, default="")
     container = GObject.Property(type=str, default="")
     codec = GObject.Property(type=str, default="")
+    playCount = GObject.Property(type=int, default=0)
 
     verified = GObject.Property(type=bool, default=False)
 
