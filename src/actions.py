@@ -715,7 +715,7 @@ def update_playlist(app, model_id:str=None):
             app.main_window.main_navigationview.get_visible_page().reload()
             message = _("Playlist updated successfully") if model_id else _("Playlist created successfully")
         else:
-            message = _("Error updating playlist") if model_id else _("Error creating playlist"),
+            message = _("Error updating playlist") if model_id else _("Error creating playlist")
         toast = Adw.Toast(
             title=message,
             timeout=2
