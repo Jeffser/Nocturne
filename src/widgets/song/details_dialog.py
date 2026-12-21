@@ -65,7 +65,7 @@ class SongDetailsDialog(Adw.Dialog):
                     else:
                         if prop.get_name() == 'starred':
                             #skip favorite if it's a Navidrome radio
-                            if model := integration.loaded_models.get(model_id):
+                            if model := integration.loaded_models.get(self.id):
                                 if model.get_property('radioStreamUrl') and 'no-favorite-radio' in integration.limitations:
                                     continue
                         row = Adw.ActionRow(

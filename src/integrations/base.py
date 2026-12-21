@@ -732,8 +732,13 @@ class Base(GObject.Object):
         conn.commit()
         conn.close()
 
-        # ListenBrainz
         if model := self.loaded_models.get(model_id):
+            #update local song model playCount
+            if submission:
+                playCount = model.get_property('playCount')
+                model.set_property('playCount', playCount + 1)
+
+            # ListenBrainz scrobble
             if token := secret.get_plain_password("listenbrainz"):
                 if self.settings.get_boolean('scrobble-listenbrainz'):
                     listen_payload = {
