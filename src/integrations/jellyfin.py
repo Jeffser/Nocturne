@@ -1409,7 +1409,13 @@ class Jellyfin(Base):
 
     def createPlaylist(self, name:str=None, playlistId:str=None, songId:list=[]) -> str:
         if playlistId:
-            #TODO update name
+            #Update name
+            if self.renamePlaylist(name, playlistId):
+                return playlistId
+            else:
+                return ''
+
+            #Update songs
             if self.updatePlaylist(playlistId=playlistId, songIdToAdd=songId):
                 return playlistId
             else:
@@ -1427,6 +1433,17 @@ class Jellyfin(Base):
             }
         )
         return response.get("Id", "")
+
+    def renamePlaylist(self, name: str, playlistId:str):
+        response = self.make_request(
+            action='Playlists/{id}/',
+            action_keys={"id": playlistId},
+            mode="POST",
+            json={"name": name}
+        )
+        if response.get('state', '') == "ok":
+            self.loaded_models.get(playlistId).set_property("name", name)
+        return response.get('state', '') == "ok"
 
     def updatePlaylist(self, playlistId:str, songIdToAdd:list=[], songIndexToRemove:list=[]) -> bool:
         if songIndexToRemove:

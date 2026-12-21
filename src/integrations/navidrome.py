@@ -608,7 +608,7 @@ class Navidrome(Base):
         # if playlistId is added then the name is updated
         if playlistId:
             response = self.make_request('updatePlaylist', {
-                'playlistId': playlistId,
+                'playlistId': self.unwrap_id(playlistId,'nocplaylist-'),
                 'name': name
             })
             if response.get('status') == 'ok':

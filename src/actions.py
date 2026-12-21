@@ -711,11 +711,14 @@ def update_playlist(app, model_id:str=None):
     def do_update(name:str):
         if result := integration.createPlaylist(name, playlistId=model_id):
             integration.verifyPlaylist(result, force_update=True, use_threading=False)
-            app.main_window.setup_sidebar()
-            app.main_window.main_navigationview.get_visible_page().reload()
+            GLib.idle_add(app.main_window.setup_sidebar)
+            try:
+                app.main_window.main_navigationview.get_visible_page().sort()
+            except AttributeError:
+                pass
             message = _("Playlist updated successfully") if model_id else _("Playlist created successfully")
         else:
-            message = _("Error updating playlist") if model_id else _("Error creating playlist"),
+            message = _("Error updating playlist") if model_id else _("Error creating playlist")
         toast = Adw.Toast(
             title=message,
             timeout=2

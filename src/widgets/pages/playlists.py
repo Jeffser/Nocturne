@@ -27,6 +27,7 @@ class PlaylistsPage(Adw.NavigationPage):
             "active-name",
             Gio.SettingsBindFlags.DEFAULT
         )
+        self.list_el.set_sort_func(self.title_sort_func)
         self.scrolledwindow.get_vadjustment().connect('notify::upper', lambda va, ud: GLib.timeout_add(1000, self.check_scrollbar, va))
 
     def check_scrollbar(self, adjustment):
@@ -37,16 +38,26 @@ class PlaylistsPage(Adw.NavigationPage):
         if len(list(self.list_el)) + len(list(self.wrapbox_el)) == 0:
             GLib.idle_add(self.on_search, self.search_entry)
 
+    def refresh_list(self):
+        self.reset()
+        self.load()
+
     def reload(self):
         self.lazy_reload = False
-        GLib.idle_add(self.reset)
-        self.load()
+        GLib.idle_add(self.refresh_list)
 
     def do_showing(self):
         if self.lazy_reload:
             self.reload()
         Adw.NavigationPage.do_showing(self)
 
+    def sort(self):
+        self.list_el.invalidate_sort()
+
+    def title_sort_func(self, row1, row2):
+        title1 = row1.get_title() or ""
+        title2 = row2.get_title() or ""
+        return (title1.casefold() > title2.casefold()) - (title1.casefold() < title2.casefold())
 
     def reset(self):
         self.list_el.remove_all()
