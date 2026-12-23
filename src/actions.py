@@ -332,6 +332,8 @@ def logout(app):
     settings.set_string('integration-user', '')
     settings.set_string('selected-instance-type', '')
     settings.set_strv('library-ids', [])
+    settings.reset('default-sort-mode-radios')
+    settings.reset('default-filter-favs-only-radios')
     threading.Thread(target=__replace_queue, args=(app,[]), daemon=True).start()
     GLib.idle_add(app.main_window.main_stack.set_visible_child_name, 'welcome')
     GLib.idle_add(replace_root_page, app, 'home')

@@ -1390,7 +1390,8 @@ class Jellyfin(Base):
                     "title": radio.get("Name"),
                     "duration": -1,
                     "coverArt": cover_art,
-                    "starred": radio.get('UserData', {}).get('IsFavorite', False)
+                    "starred": radio.get('UserData', {}).get('IsFavorite', False),
+                    "playCount": radio.get("UserData", {}).get("PlayCount")
                 }
 
                 raw_url = None
@@ -1635,6 +1636,8 @@ class Jellyfin(Base):
             }
         )
 
+        print(f"Song Count: {song.get('UserData', {}).get('PlayCount')}")
+
         # Limitations:
         # - no bpm
         return models.SongDetails(
@@ -1661,7 +1664,8 @@ class Jellyfin(Base):
             artists=[{'name': art.get('Name'), 'id': art.get('Id')} for art in song.get('ArtistItems', [])],
             trackGain=song.get('NormalizationGain', 0.0),
             albumGain=song.get('AlbumNormalizationGain', 0.0),
-            channelCount=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('Channels', 0)
+            channelCount=((song.get('MediaSources') or [{}])[0].get('MediaStreams') or [{}])[0].get('Channels', 0),
+            playCount = song.get("UserData", {}).get("PlayCount")
         )
 
     def getServerInformation(self) -> dict:

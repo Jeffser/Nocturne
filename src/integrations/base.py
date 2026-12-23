@@ -858,7 +858,8 @@ class Base(GObject.Object):
                 path=model.get_property('radioStreamUrl'),
                 channelCount=int(channels) if channels and channels.isdigit() else 0,
                 genres=[{'name': genre}] if genre else [],
-                description=response.headers.get('icy-description')
+                description=response.headers.get('icy-description'),
+                playCount=model.get_property('playCount')
             )
     
     def getPlaybackScrobble(self, month:str, top:int=50) -> list:

@@ -7,7 +7,7 @@ template $NocturneRadiosPage: Adw.NavigationPage {
   child: Adw.ToolbarView {
     [top]
     Adw.HeaderBar {
-      title-widget: Gtk.SearchEntry {
+      title-widget: Gtk.SearchEntry search_entry_el {
         hexpand: true;
         key-capture-widget: main_stack;
         placeholder-text: _("Radios");
@@ -18,7 +18,15 @@ template $NocturneRadiosPage: Adw.NavigationPage {
       };
 
       [end]
-      Gtk.Button add_radio_el {
+      Gtk.MenuButton filter_button {
+        styles ["menu"]
+        icon-name: "filter-symbolic";
+        tooltip-text: _("Filter & Sort");
+        menu-model: filter_menu;
+      }
+
+      [end]
+      Gtk.Button add_radio_button {
         styles [
           "flat"
         ]
@@ -63,4 +71,26 @@ template $NocturneRadiosPage: Adw.NavigationPage {
       }
     };
   };
+}
+
+menu filter_menu {
+  section{
+    item {
+      label: _("Favorites");
+      action: "sort.favorites-only";
+    }
+  }
+  section sort_section_el {
+    label: _("Sort");
+    item {
+      label: _("Name");
+      action: "sort.sort-order";
+      target: "title";
+    }
+    item {
+      label: _("Top Plays");
+      action: "sort.sort-order";
+      target: "playCount";
+    }
+  }
 }

@@ -93,7 +93,7 @@ class SongRow(Adw.ActionRow):
     def format_starred_visibility(self, obj, isExternalFile:bool, radioStreamUrl:str) -> bool:
         if radioStreamUrl:
             integration = Gtk.Application.get_default().get_property('integration')
-            if 'no-favorite-radio' in integration.limitations:
+            if 'no-radio-userdata' in integration.limitations:
                 return False
         return not isExternalFile
 

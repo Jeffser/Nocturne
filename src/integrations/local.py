@@ -691,7 +691,8 @@ class Local(Base):
                 path=model.get_property('path'),
                 discNumber=tag.disc or 0,
                 genres=[{'name': tag.genre}] if tag.genre else [],
-                artists=model.get_property('artists')
+                artists=model.get_property('artists'),
+                playCount=model.get_property('playCount')
             )
         return models.SongDetails()
 
