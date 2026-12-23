@@ -99,7 +99,7 @@ class ArtistSongsPage(Adw.NavigationPage):
                         if artist["name"] != current_artist
                     ])
                     checker = model.get_property('title') + artists
-                    if re.search(query, checker, re.IGNORECASE):
+                    if re.search(re.escape(query), checker, re.IGNORECASE):
                         ids_to_show.append(item_id)
         else:
             ids_to_show = self.item_ids

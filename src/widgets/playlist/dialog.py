@@ -40,7 +40,7 @@ class PlaylistDialog(Adw.Dialog):
         exact_match = False
 
         for child in rows:
-            child.set_visible(re.search(query, child.get_name(), re.IGNORECASE))
+            child.set_visible(re.search(re.escape(query), child.get_name(), re.IGNORECASE))
             if child.get_name().lower() == query.lower():
                 exact_match = True
 
