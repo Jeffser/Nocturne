@@ -492,7 +492,7 @@ class Navidrome(Base):
         playlist_ids = []
         for playlistId in self.getPlaylists():
             if playlist := self.loaded_models.get(playlistId):
-                if re.search(query, playlist.get_property('name'), re.IGNORECASE):
+                if re.search(re.escape(query), playlist.get_property('name'), re.IGNORECASE):
                     playlist_ids.append(playlistId)
 
         return {
@@ -558,7 +558,7 @@ class Navidrome(Base):
         # Playlists
         for playlistId in self.getPlaylists():
             if playlist := self.loaded_models.get(playlistId):
-                if re.search(query, playlist.get_property('name'), re.IGNORECASE):
+                if re.search(re.escape(query), playlist.get_property('name'), re.IGNORECASE):
                     icon_bytes = self.getCoverArtBytes(playlistId, 128)
                     results[playlistId] = {
                         'display': GLib.Variant('s', playlist.get_property('name')),

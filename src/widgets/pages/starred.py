@@ -56,7 +56,7 @@ class StarredPage(Adw.NavigationPage):
                         checker = f"{model.get_property('title')} {' '.join([artist['name'] for artist in model.get_property('artists')])}"
                     elif 'artists' in self.get_tag():
                         checker = model.get_property('name')
-                    if re.search(query, checker, re.IGNORECASE):
+                    if re.search(re.escape(query), checker, re.IGNORECASE):
                         ids_to_show.append(item_id)
         else:
             ids_to_show = self.item_ids

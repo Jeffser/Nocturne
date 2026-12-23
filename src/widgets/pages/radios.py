@@ -36,7 +36,7 @@ class RadiosPage(Adw.NavigationPage):
     def on_search(self, search_entry):
         query = search_entry.get_text()
         for child in list(self.list_el):
-            child.set_visible(child.get_name() != 'GtkListBoxRow' and re.search(query, child.get_name(), re.IGNORECASE))
+            child.set_visible(child.get_name() != 'GtkListBoxRow' and re.search(re.escape(query), child.get_name(), re.IGNORECASE))
         GLib.idle_add(self.update_visibility)
 
     def update_visibility(self):
