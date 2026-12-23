@@ -23,7 +23,7 @@ class BaseReportManager():
         #   position - the positionSeconds the song will start at for resuming playback
         #   paused - whether the song was started paused, used by Jellyfin
         # Call super().start() to preserve local scrobbling and ListenBrainz reporting
-        self.integration.scrobble(song_id, submission=False)
+        self.integration.scrobble(song_id, playtime=playtime, submission=False)
 
     def stop(self, song_id:str, position:float=0.0, playtime:int=0, duration:int=0):
         # Stop song playback when no song is remaining in queue
@@ -47,7 +47,7 @@ class BaseReportManager():
         if (playtime >= 240) or (playtime >= duration / 2):
             self.integration.scrobble(finished_id, playtime=playtime, submission=True)
             time.sleep(1.2) #prevent API flood protection
-        self.integration.scrobble(starting_id, submission=False)
+        self.integration.scrobble(starting_id, playtime=playtime, submission=False)
 
     def playing(self, song_id:str, paused:bool, position:float):
         # Reports playback state - play/pause status and the position
