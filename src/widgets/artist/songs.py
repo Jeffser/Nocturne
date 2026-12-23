@@ -20,15 +20,16 @@ class ArtistSongsPage(Adw.NavigationPage):
     offset = 0
     searching = False
     reorder = True
-    song_list = []
+    current_order = ""
+    integration_songs = []
     listenbrainz_songs = []
-    item_ids = []
+    item_ids = [] #used to populate list
 
     def __init__(self, model_id:str):
         super().__init__()
         self.id = model_id
+        default_str = "playCount" #default sort order, either instance top plays or listenbrainz
 
-        default_str = "playCount" #default sort order, either instance or listenbrainz
         #Add a ListenBrainz sort option if the user is logged into ListenBrainz
         if secret.get_plain_password(schema_type="listenbrainz"):
             listenbrainz_item = Gio.MenuItem.new(_("ListenBrainz Top Plays"), "sort.sort-order('listenbrainz')")
@@ -45,6 +46,7 @@ class ArtistSongsPage(Adw.NavigationPage):
         )
         favorites_check.connect("activate", self.on_favorites_toggled)
         self.action_group.add_action(favorites_check)
+        self.current_order = default_str
         sort_radios = Gio.SimpleAction.new_stateful(
             "sort-order",
             GLib.VariantType.new('s'),
@@ -55,14 +57,11 @@ class ArtistSongsPage(Adw.NavigationPage):
         self.insert_action_group("sort", self.action_group)
 
         self.scrolledwindow.get_vadjustment().connect('notify::upper', lambda va, ud: GLib.timeout_add(1000, self.check_scrollbar, va))
-
-    def do_showing(self):
         threading.Thread(target=self.fetch_songs, daemon=True).start()
-        Adw.NavigationPage.do_showing(self)
 
     def fetch_songs(self):
         integration = Gtk.Application.get_default().get_property('integration')
-        self.song_list = integration.getArtistSongs(self.id)
+        self.integration_songs = integration.getArtistSongs(self.id)
         self.search()
 
     def search(self):
@@ -123,39 +122,36 @@ class ArtistSongsPage(Adw.NavigationPage):
 
     def reset(self):
         self.offset = 0
-        GLib.idle_add(self.list_el.list_el.remove_all)
-
-    def reset_list(self):
-        self.offset = 0
+        self.searching = False
         self.list_el.list_el.remove_all()
-        self.main_stack.set_visible_child_name('loading')
-        threading.Thread(target=self.search).start()
+
+    def restore_list(self):
+        for row in list(self.list_el.list_el):
+            if row.id != self.item_ids[row.get_index()]:
+                self.list_el.list_el.remove(row)
 
     def load(self):
         self.reload()
 
     def reload(self):
-        GLib.idle_add(self.main_stack.set_visible_child_name, 'loading')
-
-        def run():
-            self.reset()
-            self.search()
-        threading.Thread(target=run, daemon=True).start()
+        self.main_stack.set_visible_child_name('loading')
+        self.reset()
+        threading.Thread(target=self.search, daemon=True).start()
 
     def sort_list(self):
         #Get popover menu item states
-        sort_order = self.action_group.lookup_action("sort-order").get_state().get_string()
+        sort_order = self.current_order
         favorites_only = self.action_group.lookup_action("favorites-only").get_state().get_boolean()
 
         integration = Gtk.Application.get_default().get_property('integration')
         if sort_order != "listenbrainz":
             if favorites_only:
                 filtered_list = [
-                    song for song in self.song_list
+                    song for song in self.integration_songs
                     if (model := integration.loaded_models.get(song)) and model.get_property("starred")
                 ]
             else:
-                filtered_list = self.song_list
+                filtered_list = self.integration_songs.copy()
 
             if sort_order == "random":
                 random.shuffle(self.item_ids)
@@ -171,7 +167,7 @@ class ArtistSongsPage(Adw.NavigationPage):
         else:
             if not self.listenbrainz_songs:
                 success, self.listenbrainz_songs = integration.getListenBrainzTopSongs(self.id, count=100)
-                if sort_order != self.action_group.lookup_action("sort-order").get_state().get_string():
+                if sort_order != self.current_order:
                     #Ensure sort hasn't changed during request
                     return
                 if not success:
@@ -179,13 +175,12 @@ class ArtistSongsPage(Adw.NavigationPage):
                     GLib.idle_add(self.main_stack.set_visible_child_name, 'network-failure')
                     return False
             if favorites_only:
-                filtered_list = [
+                self.item_ids = [
                     song for song in self.listenbrainz_songs
                     if (model := integration.loaded_models.get(song)) and model.get_property("starred")
                 ]
-                self.item_ids = filtered_list
             else:
-                self.item_ids = self.listenbrainz_songs
+                self.item_ids = self.listenbrainz_songs.copy()
         self.reorder = False
         return True
 
@@ -197,18 +192,20 @@ class ArtistSongsPage(Adw.NavigationPage):
             self.filter_button.add_css_class("accent")
         else:
             self.filter_button.remove_css_class("accent")
-        GLib.idle_add(self.reset_list)
+        self.reload()
 
     def on_sort_changed(self, action, parameter):
-        self.reorder = True
-        requested_choice = parameter.get_string()
-        action.set_state(parameter)
-        GLib.idle_add(self.reset_list)
+        choice = parameter.get_string()
+        if choice != self.current_order or choice == "random":
+            self.current_order = choice
+            self.reorder = True
+            action.set_state(parameter)
+            self.reload()
 
     @Gtk.Template.Callback()
     def on_search(self, search_entry):
         if not self.search_entry_el.get_text():
-            self.reset_list()
+            self.restore_list()
         else:
             self.offset = 0
         threading.Thread(target=self.search, daemon=True).start()
