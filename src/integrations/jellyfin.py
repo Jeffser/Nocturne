@@ -20,12 +20,15 @@ class JellyfinReportManager(BaseReportManager):
 
     def start(self, song_id:str, paused:bool=False, position:float=0.0):
         super().start(song_id, paused, position)
-        self._create_session(song_id, paused, position)
+        if (model := self.integration.loaded_models.get(song_id)) and not model.get_property('isExternalFile'):
+            self._create_session(song_id, paused, position)
 
     def stop(self, song_id:str, position:float=0.0, playtime:int=0, duration:int=0):
         super().stop(song_id, position, playtime, duration)
-
-        if not self.play_session_id: return
+        if not self.play_session_id:
+            return
+        if not ((model := self.integration.loaded_models.get(song_id)) and not model.get_property('isExternalFile')):
+            return
 
         url = "/Sessions/Playing/Stopped"
         params = {
@@ -41,13 +44,18 @@ class JellyfinReportManager(BaseReportManager):
         else:
             logger.error("Failed to report stop, preserving play session.")
 
-    def change_song(self, starting_id:str, finished_id:str, start_position:float=0.0, finish_position:float=0.0, playtime:int=0, duration:int=0):
-        super().change_song(starting_id, finished_id, start_position, finish_position, playtime, duration)
-        self._destroy_session(finished_id, position=finish_position)
-        self._create_session(starting_id, position=start_position)
+    def change_song(self, starting_id:str, finished_id:str, starting_position:float=0.0, finished_position:float=0.0, finished_playtime:int=0, finished_duration:int=0):
+        super().change_song(starting_id, finished_id, starting_position, finished_position, finished_playtime, finished_duration)
+
+        if (model := self.integration.loaded_models.get(finished_id)) and not model.get_property('isExternalFile'):
+            self._destroy_session(finished_id, position=finished_position)
+        if (model := self.integration.loaded_models.get(starting_id)) and not model.get_property('isExternalFile'):
+            self._create_session(starting_id, position=starting_position)
 
     def playing(self, song_id:str, paused:bool, position:float):
         super().playing(song_id, paused, position)
+        if not ((model := self.integration.loaded_models.get(song_id)) and not model.get_property('isExternalFile')):
+            return
 
         if not self.play_session_id or song_id != self.song_id:
             logger.debug("Invalid play session, aborting progress report.")
@@ -69,9 +77,9 @@ class JellyfinReportManager(BaseReportManager):
         futures = []
         with ThreadPoolExecutor() as executor:
             futures.append(executor.submit(super().quit, song_id, position, playtime, duration))
-            futures.append(executor.submit(self._destroy_session, song_id, position=position, timeout=(3, 0.5), retries=False))
-            wait(futures)
-
+            if (model := self.integration.loaded_models.get(song_id)) and not model.get_property('isExternalFile'):
+                futures.append(executor.submit(self._destroy_session, song_id, position=position, timeout=(3, 0.5), retries=False))
+                wait(futures)
 
     def _create_session(self, song_id:str, paused:bool=False, position:float=0.0):
         self.song_id = song_id

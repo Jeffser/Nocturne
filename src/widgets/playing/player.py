@@ -421,21 +421,19 @@ class Player(GObject.Object):
 
     def handle_song_change_request(self, action:str):
         # action can be next, previous or end (song ended)
+        current_song_id = self.get_property('songId')
 
-        if current_song_id := self.get_property('songId'):
-            position = self.get_property('positionSeconds')
-            if song := self.get_property('currentSong'):
-                duration = song.get_property('duration') if song else 0
-                if action == "end" or (duration > 0 and position >= (duration / 2)):
-                    if integration := self.get_property('application').get_property('integration'):
-                        threading.Thread(target = integration.report.stop,
-                            args = (current_song_id,),
-                            kwargs = {
-                                'position': position,
-                                'playtime': self.get_property('playtimeSeconds'),
-                                'duration': duration
-                            }
-                        ).start()
+        # song stopped - only called at the end of the queue when autoplay is off
+        if action == "end" and current_song_id and (song := self.get_property('currentSong')):
+            integration = self.get_property('application').get_property('integration')
+            threading.Thread(target = integration.report.stop,
+                args = (current_song_id,),
+                kwargs = {
+                    'position': self.get_property('positionSeconds'),
+                    'playtime': self.get_property('playtimeSeconds'),
+                    'duration': song.get_property('duration')
+                }
+            ).start()
 
         mode = self.settings.get_value('playback-mode').unpack()
 
@@ -729,19 +727,21 @@ class Player(GObject.Object):
     def song_changed(self, song_id:str):
         if song_id:
             if integration := self.get_property('application').get_property('integration'):
-                if not self.last_song:
-                    threading.Thread(target=integration.report.start, args=(song_id,)).start()
-                    try:
-                        self.event_adapter.mpris.publish()
-                    except Exception as e:
-                        logger.error(e)
+                if not self.get_property('currentSong') or not self.last_song:
+                    if song := integration.loaded_models.get(song_id):
+                        threading.Thread(target=integration.report.start, args=(song_id,)).start()
+                    if not self.last_song:
+                        try:
+                            self.event_adapter.mpris.publish()
+                        except Exception as e:
+                            logger.error(e)
                 else:
                     threading.Thread(target = integration.report.change_song,
                         kwargs = {
                             'starting_id': song_id,
                             'finished_id': self.last_song,
-                            'playtime': self.get_property('playtimeSeconds'),
-                            'duration': self.get_property('currentSong').get_property('duration')
+                            'finished_playtime': self.get_property('playtimeSeconds'),
+                            'finished_duration': self.get_property('currentSong').get_property('duration')
                         }
                     ).start()
 
