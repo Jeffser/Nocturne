@@ -35,17 +35,17 @@ class BaseReportManager():
         if (playtime >= 240) or (playtime >= duration / 2):
             self.integration.scrobble(song_id, playtime=playtime, submission=True)
 
-    def change_song(self, starting_id:str, finished_id:str, start_position:float=0.0, finish_position:float=0.0, playtime:int=0, duration:int=0):
+    def change_song(self, starting_id:str, finished_id:str, starting_position:float=0.0, finished_position:float=0.0, finished_playtime:int=0, finished_duration:int=0):
         # Reports when one song has ended and another one is starting
         #   starting_id - the model_id for the incoming track
         #   finished_id - the model_id for the finished track
-        #   start_position - the positionSeconds the song will start at for resuming playback
-        #   finish_position - the positionSeconds the playback ended at, used by Jellyfin
-        #   playtime - the seconds the user actively listened, used by ListenBrainz
-        #   duration - the duration of the track, used by ListenBrainz
+        #   starting_position - the positionSeconds the song will start at for resuming playback
+        #   finished_position - the positionSeconds the playback ended at, used by Jellyfin
+        #   finished_playtime - the seconds the user actively listened, used by ListenBrainz
+        #   finished_duration - the duration of the track, used by ListenBrainz
         # Call super().stop() to preserve local scrobbling and ListenBrainz reporting
-        if (playtime >= 240) or (playtime >= duration / 2):
-            self.integration.scrobble(finished_id, playtime=playtime, submission=True)
+        if (finished_playtime >= 240) or (finished_playtime >= finished_duration / 2):
+            self.integration.scrobble(finished_id, playtime=finished_playtime, submission=True)
             time.sleep(1.2) #prevent API flood protection
         self.integration.scrobble(starting_id, submission=False)
 
@@ -768,8 +768,9 @@ class Base(GObject.Object):
                     }
                     try:
                         response = requests.post("https://api.listenbrainz.org/1/submit-listens", json=payload, headers=headers)
-                    except:
-                        pass
+                        response.raise_for_status()
+                    except Exception as e:
+                        logger.warning(f"Could not scrobble track {model_id}: {e}")
 
         return
         # Playlist Resume
