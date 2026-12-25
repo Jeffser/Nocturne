@@ -180,23 +180,47 @@ class NocturneApplication(Adw.Application):
             if not dbus_proxy.NameHasOwner('com.jeffser.Nocturne.Service'):
                 bus.publish('com.jeffser.Nocturne.Service', ('/com/jeffser/Nocturne/Service', app_service))
 
-    def do_open(self, files, n_files=None, hint=None):
-        self.external_songs = []
-        for file in files:
-            result_path = file.get_path()
-            audio_info = get_song_info_from_file(result_path, is_external_file=True)
-            audio_info['id'] = 'EXTERNAL_SONG:{}'.format(result_path)
-            if audio_info:
-                self.external_songs.append(models.Song(**audio_info))
-                if integration := self.get_property('integration'):
-                    integration.loaded_models[audio_info.get('id')] = self.external_songs[-1]
+    def do_open(self, files:Gdk.FileList, n_files=None, hint=None):
+        self.external_songs = self.scan_for_audio_files(files)
 
         if self.main_window and self.get_property('integration'):
             target_value = GLib.Variant('as', [a.id for a in self.external_songs])
-            self.main_window.activate_action('app.play_songs', target_value)
+            self.main_window.activate_action('app.play_songs_later', target_value)
             self.external_songs = []
         else:
             self.do_activate()
+
+    def scan_for_audio_files(self, files:Gdk.FileList):
+        def enumerate_files(files:Gdk.FileList, songs:list):
+            file_attributes = f"{Gio.FILE_ATTRIBUTE_STANDARD_NAME}," f"{Gio.FILE_ATTRIBUTE_STANDARD_TYPE}," f"{Gio.FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE}"
+            for file in files:
+                try:
+                    info = file.query_info(file_attributes, Gio.FileQueryInfoFlags.NONE, None)
+                except GLib.Error as e:
+                    logger.error(f"Cannot retrieving file info for {file.get_basename()}: {e}")
+                    continue
+
+                file_type = info.get_file_type()
+                if file_type == Gio.FileType.DIRECTORY:
+                    try:
+                        enumerator = file.enumerate_children(file_attributes, Gio.FileQueryInfoFlags.NONE, None,)
+                        enumerate_files([enumerator.get_child(child_info) for child_info in enumerator], songs)
+                    except GLib.Error as e:
+                        logger.error(f"Cannot enumerate {file.get_basename()}: {e}")
+                elif file_type == Gio.FileType.REGULAR:
+                    content_type = info.get_content_type()
+                    if content_type and Gio.content_type_is_a(content_type, "audio/*"):
+                        result_path = file.get_path()
+                        audio_info = get_song_info_from_file(result_path, is_external_file=True)
+                        audio_info['id'] = 'EXTERNAL_SONG:{}'.format(result_path)
+                        if audio_info:
+                            songs.append(models.Song(**audio_info))
+                            if integration := self.get_property('integration'):
+                                integration.loaded_models[audio_info.get('id')] = songs[-1]
+
+        songs = [] #accumulator list
+        enumerate_files(files, songs)
+        return songs
 
     def on_about_action(self, *args):
         about = Adw.AboutDialog(
