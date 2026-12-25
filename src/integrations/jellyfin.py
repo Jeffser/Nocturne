@@ -350,7 +350,15 @@ class Jellyfin(Base):
             library_list.insert(0, {"name":_("All"), "id": "All"})
         return library_list, False
 
+    def getCoverArtPaintable(self, model_id:str, size:str) -> GdkPaintable:
+        if (song_model := self.loaded_models.get(model_id)) and isinstance(song_model, models.Song) and song_model.get_property('isExternalFile'):
+            return local.Local.getCoverArtPaintable(self, model_id, size)
+        else:
+            return super().getCoverArtPaintable(model_id, size)
+
     def getCoverArtBytes(self, model_id:str, size:int) -> bytes:
+        if (song_model := self.loaded_models.get(model_id)) and isinstance(song_model, models.Song) and song_model.get_property('isExternalFile'):
+            return local.Local.getCoverArtBytes(self, model_id, size)
         try:
             if not model_id:
                 return b''

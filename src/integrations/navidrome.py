@@ -108,6 +108,12 @@ class Navidrome(Base):
         response = self.make_request('getMusicFolders')
         return response.get("musicFolders"), True
 
+    def getCoverArtPaintable(self, model_id:str, size:str) -> GdkPaintable:
+        if (song_model := self.loaded_models.get(model_id)) and isinstance(song_model, models.Song) and song_model.get_property('isExternalFile'):
+            return local.Local.getCoverArtPaintable(self, model_id, size)
+        else:
+            return super().getCoverArtPaintable(model_id, size)
+
     def getCoverArtBytes(self, model_id:str, size:int) -> bytes:
         try:
             cover_id = model_id

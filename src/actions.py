@@ -5,7 +5,7 @@ import random, threading, os, shutil, pathlib
 from datetime import datetime, timedelta
 from . import widgets as Widgets
 from gi.repository import Gio, Adw, Gtk, GLib, Gst
-from .constants import DATA_DIR, BASE_NAVIDROME_DIR, DOWNLOADS_DIR
+from .constants import DATA_DIR, BASE_NAVIDROME_DIR, DOWNLOADS_DIR, get_cover_size
 
 # -- HELPER --
 
@@ -84,7 +84,7 @@ def __show_custom_toast(app, model_id:str, title_property:str, subtitle:str, ico
         if model:
             if paintable := integration.getCoverArtPaintable(model_id, "small"):
                 GLib.idle_add(album_art.set_from_paintable, paintable)
-                GLib.idle_add(album_art.set_pixel_size, get_cover_pixels("small"))
+                GLib.idle_add(album_art.set_pixel_size, get_cover_size("small", dp=True))
         GLib.idle_add(custom_widget.add_prefix, album_art)
     toast = Adw.Toast(
         custom_title=custom_widget,

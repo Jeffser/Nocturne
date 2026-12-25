@@ -326,7 +326,7 @@ def parse_year_tag(year:str) -> int:
     return 0
 
 def get_song_info_from_file(file_path:str, star_list:list=[], is_external_file:bool=False) -> dict | None:
-    tag = TinyTag.get(file_path)
+    tag = TinyTag.get(file_path, image=True)
     if not tag:
         return None
 
@@ -338,6 +338,7 @@ def get_song_info_from_file(file_path:str, star_list:list=[], is_external_file:b
     song = {
         'path': file_path,
         'coverArt': file_path,
+        'hasCover': tag.get_image() is not None,
         'duration': tag.duration or 0,
         'title': tag.title or os.path.basename(file_path),
         'album': tag.album or "",
