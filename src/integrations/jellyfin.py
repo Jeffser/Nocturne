@@ -359,6 +359,8 @@ class Jellyfin(Base):
         return library_list, False
 
     def getCoverArtBytes(self, model_id:str, size:int) -> bytes:
+        if (song_model := self.loaded_models.get(model_id)) and isinstance(song_model, models.Song) and song_model.get_property('isExternalFile'):
+            return local.Local.getCoverArtBytes(self, model_id, size)
         try:
             if not model_id:
                 return b''
