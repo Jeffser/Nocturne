@@ -408,8 +408,8 @@ class NocturneWindow(Adw.ApplicationWindow):
         self.sidebar_decoration.set_paintable(None)
 
     @Gtk.Template.Callback()
-    def on_drop(self, drop_target, file, x, y):
-        self.get_application().do_open([file])
+    def on_drop(self, drop_target, files, x, y):
+        self.get_application().do_open(files)
 
     @Gtk.Template.Callback()
     def big_breakpoint_toggled(self, bp=None):

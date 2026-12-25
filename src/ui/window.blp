@@ -75,7 +75,7 @@ template $NocturneWindow: Adw.ApplicationWindow {
           reveal-bottom-bar: false;
           accessible-role: navigation;
           Gtk.DropTarget {
-            formats: "GFile";
+            formats: "GdkFileList";
             drop => $on_drop();
             actions: copy;
           }
