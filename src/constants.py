@@ -326,7 +326,7 @@ def parse_year_tag(year:str) -> int:
     return 0
 
 def get_song_info_from_file(file_path:str, star_list:list=[], is_external_file:bool=False) -> dict | None:
-    tag = TinyTag.get(file_path)
+    tag = TinyTag.get(file_path, image=True)
     if not tag:
         return None
 
@@ -338,6 +338,7 @@ def get_song_info_from_file(file_path:str, star_list:list=[], is_external_file:b
     song = {
         'path': file_path,
         'coverArt': file_path,
+        'hasCover': tag.get_image() is not None,
         'duration': tag.duration or 0,
         'title': tag.title or os.path.basename(file_path),
         'album': tag.album or "",
@@ -704,7 +705,24 @@ CONTEXT_LYRICS = {
 }
 
 COVER_SIZE = {
-    "gdkPaintableBig": 600,
-    "gdkPaintableMedium": 240,
-    "gdkPaintableSmall": 48
+    "big": 600,
+    "medium": 240,
+    "small": 48
 }
+
+def get_cover_size(size:str, dp=False) -> int:
+    # Get the standard cover art sizes
+    # size - string representing the three sizes a cover can be
+    #   'big': the largest cover, used on the player control_page
+    #   'medium': the medium sized cover, used in buttons and page headers
+    #   'small': the smallest, used in rows and in the player footer
+    # dp - boolean for using display-independent pixels (for HiDPI displays)
+    #   True: returns the display-independent pixel size (used for widget sizes)
+    #   False: returns the actual cover resolution
+    if dp:
+        return COVER_SIZE.get(size, 0)
+    else:
+        from gi.repository import Gio, GLib, Gdk
+        settings = Gio.Settings(schema_id="com.jeffser.Nocturne")
+        multiplier = 1 if settings.get_string('cover-quality') == "low" else 2
+        return COVER_SIZE.get(size, 0) * multiplier

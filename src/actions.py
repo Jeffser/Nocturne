@@ -5,7 +5,7 @@ import random, threading, os, shutil, pathlib
 from datetime import datetime, timedelta
 from . import widgets as Widgets
 from gi.repository import Gio, Adw, Gtk, GLib, Gst
-from .constants import DATA_DIR, BASE_NAVIDROME_DIR, DOWNLOADS_DIR
+from .constants import DATA_DIR, BASE_NAVIDROME_DIR, DOWNLOADS_DIR, get_cover_size
 
 # -- HELPER --
 
@@ -62,7 +62,8 @@ def __dismiss_popups(app, model_id:str=""):
 
 def __show_custom_toast(app, model_id:str, title_property:str, subtitle:str, icon_name:str=None):
     # Thread safe
-    model = app.get_property('integration').loaded_models.get(model_id)
+    integration = app.get_property('integration')
+    model = integration.loaded_models.get(model_id)
     custom_widget = Adw.ActionRow(
         title=model.get_property(title_property) if model else title_property,
         subtitle=subtitle
@@ -81,9 +82,9 @@ def __show_custom_toast(app, model_id:str, title_property:str, subtitle:str, ico
             pixel_size=32
         )
         if model:
-            if paintable := model.get_property('gdkPaintableSmall'):
+            if paintable := integration.getCoverArtPaintable(model_id, "small"):
                 GLib.idle_add(album_art.set_from_paintable, paintable)
-                GLib.idle_add(album_art.set_pixel_size, 48)
+                GLib.idle_add(album_art.set_pixel_size, get_cover_size("small", dp=True))
         GLib.idle_add(custom_widget.add_prefix, album_art)
     toast = Adw.Toast(
         custom_title=custom_widget,

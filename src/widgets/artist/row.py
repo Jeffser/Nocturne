@@ -30,6 +30,12 @@ class ArtistRow(Adw.ActionRow):
         )
 
     @Gtk.Template.Callback()
+    def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
+        if has_paintable:
+            return Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
+        return None
+
+    @Gtk.Template.Callback()
     def format_action_target(self, obj, value, variant) -> GLib.Variant:
         return GLib.Variant(variant, value)
 

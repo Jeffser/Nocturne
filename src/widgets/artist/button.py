@@ -51,9 +51,11 @@ class ArtistButton(Gtk.Button):
         return ngettext("{} Album", "{} Albums", albumCount).format(albumCount)
 
     @Gtk.Template.Callback()
-    def format_gdkPaintable(self, obj, paintable:Gdk.Paintable) -> Gdk.Paintable:
+    def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
         GLib.idle_add(self.update_size)
-        return paintable
+        if has_paintable:
+            return Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
+        return None
 
     @Gtk.Template.Callback()
     def show_popover(self, *args):

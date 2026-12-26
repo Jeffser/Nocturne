@@ -6,7 +6,7 @@ from .base import Base
 import random, threading, io, pathlib, re, os, time, uuid, pwd, getpass, shutil, logging
 from PIL import Image
 from tinytag import TinyTag
-from ..constants import DOWNLOADS_DIR, COMPATIBLE_EXTENSIONS, COVER_SIZE, get_song_info_from_file, parse_year_tag
+from ..constants import DOWNLOADS_DIR, COMPATIBLE_EXTENSIONS, COVER_SIZE, get_song_info_from_file, parse_year_tag, get_cover_size
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 logger = logging.getLogger(__name__)
@@ -185,7 +185,23 @@ class Local(Base):
             logger.error(f"can't get image from {model_id}: {e}")
         return b''
 
+    def getCoverArtPaintable(self, model_id:str, size:str) -> GdkPaintable:
+        multiplier = 1 if self.settings.get_string('cover-quality') == "low" else 2
+        size_int = get_cover_size(size=size, dp=True) * multiplier
+
+        raw_bytes = self.getCoverArtBytes(model_id, size_int)
+        if raw_bytes:
+            try:
+                gbytes = GLib.Bytes.new(raw_bytes)
+                return Gdk.Texture.new_from_bytes(gbytes)
+            except Exception as e:
+                logger.error(f"can't convert image from {model_id} (size {size_int}): {e}")
+
     def updateCoverArt(self, model_id:str):
+        logger.debug("Cache not implemented for Local integration, returning.")
+        return
+
+        # TODO - implement image cache for local integration
         if model := self.loaded_models.get(model_id):
             for property_name, size in COVER_SIZE.items():
                 if self.settings.get_string('cover-quality') == "high":
@@ -210,11 +226,7 @@ class Local(Base):
                 shutil.rmtree(directory, ignore_errors=True)
                 os.makedirs(directory, exist_ok=True)
 
-                paintable = model.get_property('gdkPaintable')
-                if not paintable:
-                    self.updateCoverArt(model_id)
-                    paintable = model.get_property('gdkPaintable')
-
+                paintable = self.getCoverArtPaintable(model_id, "big")
                 if paintable:
                     paintable.save_to_png(path)
                     return "file://{}".format(path)

@@ -181,9 +181,10 @@ class NocturneWindow(Adw.ApplicationWindow):
         if integration.get_property('loadingMessage'):
             self.update_loading_message(integration)
 
-        def update_row_paintable(row, paintable):
-            if paintable:
+        def update_row_paintable(row, model_id:str, has_paintable:bool):
+            if has_paintable:
                 size = 32
+                paintable = Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, "small")
                 classes = ['rounded-corner']
             else:
                 size = 16
@@ -219,7 +220,7 @@ class NocturneWindow(Adw.ApplicationWindow):
                 integration.connect_to_model(playlistId, "name", lambda name, row=item: row.set_title(name))
                 integration.connect_to_model(playlistId, "name", lambda name, row=item: row.set_tooltip(name))
                 integration.connect_to_model(playlistId, "songCount", lambda n, row=item: row.set_subtitle(ngettext("{} Song", "{} Songs", n).format(n)))
-                integration.connect_to_model(playlistId, "gdkPaintableMedium", lambda paintable, row=item: update_row_paintable(row, paintable))
+                integration.connect_to_model(playlistId, "hasCover", lambda has_paintable, model_id=playlistId, row=item: update_row_paintable(row, model_id, has_paintable))
 
     def setup(self):
         # call using glib_add

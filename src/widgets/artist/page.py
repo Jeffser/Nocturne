@@ -113,10 +113,10 @@ class ArtistPage(Adw.NavigationPage):
         return "heart-filled-symbolic" if starred else "heart-outline-thick-symbolic"
 
     @Gtk.Template.Callback()
-    def format_avatar_paintable(self, obj, paintable:Gdk.Paintable) -> Gdk.Paintable:
-        if paintable:
-            self.update_background(paintable.save_to_png_bytes().get_data())
-        return paintable
+    def format_cover_paintable(self, obj, has_paintable:bool, model_id:str, size:str) -> Gdk.Paintable:
+        if has_paintable:
+            return Gtk.Application.get_default().get_property('integration').getCoverArtPaintable(model_id, size)
+        return None
 
     def top_song_source_changed(self, toggle_group, _):
         self.top_songs_source = toggle_group.get_active_name()
