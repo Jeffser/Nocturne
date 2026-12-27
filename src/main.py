@@ -180,18 +180,18 @@ class NocturneApplication(Adw.Application):
             if not dbus_proxy.NameHasOwner('com.jeffser.Nocturne.Service'):
                 bus.publish('com.jeffser.Nocturne.Service', ('/com/jeffser/Nocturne/Service', app_service))
 
-    def do_open(self, files:Gdk.FileList, n_files=None, hint=None):
+    def do_open(self, files:list, n_files=None, hint=None, queue_mode="play_songs"):
         self.external_songs = self.scan_for_audio_files(files)
 
         if self.main_window and self.get_property('integration'):
             target_value = GLib.Variant('as', [a.id for a in self.external_songs])
-            self.main_window.activate_action('app.play_songs_later', target_value)
+            self.main_window.activate_action(f"app.{queue_mode}", target_value)
             self.external_songs = []
         else:
             self.do_activate()
 
-    def scan_for_audio_files(self, files:Gdk.FileList):
-        def enumerate_files(files:Gdk.FileList, songs:list):
+    def scan_for_audio_files(self, files:list):
+        def enumerate_files(files:list, songs:list):
             file_attributes = f"{Gio.FILE_ATTRIBUTE_STANDARD_NAME}," f"{Gio.FILE_ATTRIBUTE_STANDARD_TYPE}," f"{Gio.FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE}"
             for file in files:
                 try:
