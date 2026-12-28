@@ -32,7 +32,7 @@ gi.require_version('Gly', '2')
 from gi.repository import GObject, Gtk, Gdk, Gio, Adw, GLib
 from .window import NocturneWindow
 from .preferences import NocturnePreferences
-from .constants import get_song_info_from_file, CLI_ARGUMENTS, TRANSLATORS, COPYRIGHT_NOTICE, set_version
+from .constants import get_song_info_from_file, get_video_info_from_file, CLI_ARGUMENTS, TRANSLATORS, COPYRIGHT_NOTICE, set_version
 from .integrations import set_current_integration, get_available_integrations, models, Base
 from .widgets.playing import Player
 from .widgets.pages import LoginDialog
@@ -181,7 +181,7 @@ class NocturneApplication(Adw.Application):
                 bus.publish('com.jeffser.Nocturne.Service', ('/com/jeffser/Nocturne/Service', app_service))
 
     def do_open(self, files:list, n_files=None, hint=None, queue_mode="play_songs"):
-        self.external_songs = self.scan_for_audio_files(files)
+        self.external_songs = self.scan_for_media_files(files)
 
         if self.main_window and self.get_property('integration'):
             target_value = GLib.Variant('as', [a.id for a in self.external_songs])
@@ -190,7 +190,7 @@ class NocturneApplication(Adw.Application):
         else:
             self.do_activate()
 
-    def scan_for_audio_files(self, files:list):
+    def scan_for_media_files(self, files:list):
         def enumerate_files(files:list, songs:list):
             file_attributes = f"{Gio.FILE_ATTRIBUTE_STANDARD_NAME}," f"{Gio.FILE_ATTRIBUTE_STANDARD_TYPE}," f"{Gio.FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE}"
             for file in files:
@@ -209,10 +209,18 @@ class NocturneApplication(Adw.Application):
                         logger.error(f"Cannot enumerate {file.get_basename()}: {e}")
                 elif file_type == Gio.FileType.REGULAR:
                     content_type = info.get_content_type()
-                    if content_type and Gio.content_type_is_a(content_type, "audio/*"):
+                    if content_type and (
+                        Gio.content_type_is_a(content_type, "audio/*")
+                        or Gio.content_type_is_a(content_type, "application/ogg")
+                        or Gio.content_type_is_a(content_type, "video/*")
+                    ):
                         result_path = file.get_path()
-                        audio_info = get_song_info_from_file(result_path, is_external_file=True)
-                        audio_info['id'] = 'EXTERNAL_SONG:{}'.format(result_path)
+                        if Gio.content_type_is_a(content_type, "video/*"):
+                            audio_info = get_video_info_from_file(result_path, codec=content_type, is_external_file=True)
+                            audio_info['id'] = 'EXTERNAL_VIDEO:{}'.format(result_path)
+                        else:
+                            audio_info = get_song_info_from_file(result_path, is_external_file=True)
+                            audio_info['id'] = 'EXTERNAL_SONG:{}'.format(result_path)
                         if audio_info:
                             songs.append(models.Song(**audio_info))
                             if integration := self.get_property('integration'):

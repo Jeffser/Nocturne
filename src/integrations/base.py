@@ -733,6 +733,8 @@ class Base(GObject.Object):
         conn.close()
 
         if model := self.loaded_models.get(model_id):
+            if model.get_property('isVideo'):
+                return
             #update local song model playCount
             if submission:
                 playCount = model.get_property('playCount')

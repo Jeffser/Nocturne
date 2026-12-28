@@ -132,6 +132,7 @@ class Song(GObject.Object):
     container = GObject.Property(type=str, default="")
     codec = GObject.Property(type=str, default="")
     playCount = GObject.Property(type=int, default=0)
+    isVideo = GObject.Property(type=bool, default=False)
 
     verified = GObject.Property(type=bool, default=False)
 
