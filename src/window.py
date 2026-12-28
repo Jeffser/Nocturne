@@ -408,8 +408,31 @@ class NocturneWindow(Adw.ApplicationWindow):
         self.sidebar_decoration.set_paintable(None)
 
     @Gtk.Template.Callback()
-    def on_drop(self, drop_target, file, x, y):
-        self.get_application().do_open([file])
+    def on_drop(self, drop_target, dropped_files, x, y):
+        files = list(dropped_files.get_files())
+        if (player := self.get_application().get_property("player")) and player.get_property("queueModel").get_property('n-items') == 0:
+            self.get_application().do_open(files)
+        else:
+            dialog = Adw.AlertDialog(
+                heading=_("Play Local Tracks"),
+                body=_("Choose how the tracks will be added to the current queue")
+            )
+
+            dialog.add_response("cancel", _("Cancel"))
+            dialog.add_response("play_songs_later", _("Play Later"))
+            dialog.add_response("play_songs_next", _("Play Next"))
+            dialog.add_response("play_songs", _("Replace Queue"))
+
+            dialog.set_response_appearance("play_songs", Adw.ResponseAppearance.SUGGESTED)
+            dialog.set_default_response("play_songs")
+            dialog.set_close_response("cancel")
+
+            dialog.choose(self, None, self.on_external_song_dialog_response, files)
+
+    def on_external_song_dialog_response(self, dialog, response, files:list):
+        choice = dialog.choose_finish(response)
+        if choice != "cancel":
+            self.get_application().do_open(files, queue_mode=choice)
 
     @Gtk.Template.Callback()
     def big_breakpoint_toggled(self, bp=None):

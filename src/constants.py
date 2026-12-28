@@ -326,7 +326,7 @@ def parse_year_tag(year:str) -> int:
     return 0
 
 def get_song_info_from_file(file_path:str, star_list:list=[], is_external_file:bool=False) -> dict | None:
-    tag = TinyTag.get(file_path)
+    tag = TinyTag.get(file_path, image=True)
     if not tag:
         return None
 
@@ -338,6 +338,7 @@ def get_song_info_from_file(file_path:str, star_list:list=[], is_external_file:b
     song = {
         'path': file_path,
         'coverArt': file_path,
+        'hasCover': tag.get_image() is not None,
         'duration': tag.duration or 0,
         'title': tag.title or os.path.basename(file_path),
         'album': tag.album or "",
@@ -360,6 +361,51 @@ def get_song_info_from_file(file_path:str, star_list:list=[], is_external_file:b
         song["albumId"] = "ALBUM:{}".format(song.get("album")) if song.get('album') else ""
 
     return song
+
+def get_video_info_from_file(file_path:str, codec:str="", is_external_file:bool=False) -> dict | None:
+    if codec in ("video/mp4", "video/m4v", "video/mov"):
+        #attempt to retrieve tags from mp4 audio stream
+        tag = TinyTag.get(file_path)
+        if tag:
+            artists = _normalize_artists(tag.as_dict().get('artist', []))
+            album_artists = _normalize_artists([tag.albumartist or ""])
+            album_artist = album_artists[0] if album_artists else (artists[0] if artists else "")
+            year = parse_year_tag(tag.year)
+
+            video = {
+                'path': file_path,
+                'coverArt': file_path,
+                'hasCover': tag.get_image() is not None,
+                'duration': tag.duration or 0,
+                'title': tag.title or os.path.basename(file_path),
+                'album': tag.album or "",
+                'artist': album_artist,
+                'artists': [{
+                    'id': "ARTIST:{}".format(artist_name),
+                    'name': artist_name,
+                    'starred': "ARTIST:{}".format(artist_name) in star_list
+                } for artist_name in artists],
+                'year':year,
+                'isExternalFile': is_external_file,
+                'isVideo': True
+            }
+
+            if not is_external_file:
+                video["artistId"] = "ARTIST:{}".format(album_artist) if album_artist else ""
+                video["albumId"] = "ALBUM:{}".format(song.get("album")) if song.get('album') else ""
+
+            return video
+
+    video = {
+        'title': os.path.basename(file_path),
+        'path': file_path,
+        'isExternalFile': is_external_file,
+        'hasCover': False,
+        'isVideo': True,
+        'verified':True
+    }
+
+    return video
 
 TRANSLATORS = [
     "Jeffry Samuel (Spanish) https://jeffser.com",
