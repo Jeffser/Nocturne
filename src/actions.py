@@ -888,10 +888,10 @@ def play_radio_artist(app, model_id:str):
 def __request_song_download(model_id:str) -> bool:
     # returns true if download is started (not finished)
     # should be called in different thread (cause of verifySong)
-    if integration := app.get_property('integration'):
+    if integration := Gtk.Application.get_default().get_property('integration'):
         integration.verifySong(model_id, use_threading=False)
         if song_model := integration.loaded_models.get(model_id):
-            if player := app.get_property('player'):
+            if player := Gtk.Application.get_default().get_property('player'):
                 download_queue = player.get_property('downloadQueueModel')
                 download_model = models.SongDownload(songId=model_id)
 
