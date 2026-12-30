@@ -33,7 +33,7 @@ class ArtistSongsPage(Adw.NavigationPage):
         #Add a ListenBrainz sort option if the user is logged into ListenBrainz
         if secret.get_plain_password(schema_type="listenbrainz"):
             listenbrainz_item = Gio.MenuItem.new(_("ListenBrainz Top Plays"), "sort.sort-order('listenbrainz')")
-            self.sort_section_el.append_item(listenbrainz_item)
+            self.sort_section_el.insert_item(1, listenbrainz_item)
 
             settings = Gio.Settings(schema_id="com.jeffser.Nocturne")
             if settings.get_string('default-view-mode-top-songs') == 'listenbrainz':
