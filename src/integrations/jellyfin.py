@@ -503,6 +503,14 @@ class Jellyfin(Base):
         }
 
     def getAlbumList(self, list_type:str="recent", size:int=10, offset:int=0) -> list:
+        if list_type in ("frequent", "recent"):
+            # enumerate albums from getSongList
+            albums = []
+            for song in self.getSongList(list_type=list_type, size=size*12, offset=offset*12):
+                albums.append(self.loaded_models.get(song).get_property('albumId'))
+            all_albums = list(dict.fromkeys(albums)) #remove duplicates
+            return all_albums
+
         params = {
             "IncludeItemTypes": MediaType.ALBUM,
             "Recursive": "true",
@@ -515,12 +523,6 @@ class Jellyfin(Base):
             params["SortBy"] = "Random"
         elif list_type == "newest":
             params["SortBy"] = "DateCreated"
-            params["SortOrder"] = "Descending"
-        elif list_type == "frequent":
-            params["SortBy"] = "PlayCount"
-            params["SortOrder"] = "Descending"
-        elif list_type == "recent":
-            params["SortBy"] = "DatePlayed"
             params["SortOrder"] = "Descending"
         elif list_type == "starred":
             params["Filters"] = "IsFavorite"
