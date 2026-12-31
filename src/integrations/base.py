@@ -626,7 +626,7 @@ class Base(GObject.Object):
         # see navidrome.py for example
         logger.warning('method not implemented')
 
-    def getListenBrainzTopSongs(self, artist_id, count=20) -> tuple[bool, list]:
+    def getListenBrainzTopSongs(self, artist_id, count=0) -> tuple[bool, list]:
         # get a list of an artist's songs sorted by ListenBrainz top song order
         # tries to match each instance song to the ListenBrainz song with
         # the song title and album, then falls back to only the song title
@@ -636,6 +636,9 @@ class Base(GObject.Object):
 
         if not (model := self.loaded_models.get(artist_id)) or not (token := secret.get_plain_password("listenbrainz")):
             return True, []
+
+        if lb_songs := model.get_property('listenBrainzSongs'):
+            return True, (lb_songs[:count] if count else lb_songs)
 
         self.verifyArtist(artist_id, use_threading=False)
 
@@ -693,8 +696,6 @@ class Base(GObject.Object):
 
         top_songs = []
         for track in listenbrainz_songs:
-            if len(top_songs) >= count: break
-
             album_key = (
                 (track.get("recording_name") or "").lower(),
                 (track.get("release_name") or "").lower()
@@ -706,7 +707,9 @@ class Base(GObject.Object):
             elif title_key in title_lookup:
                 top_songs.append(title_lookup.get(title_key))
 
-        return True, top_songs
+        lb_songs = list(dict.fromkeys(top_songs)) #remove duplicates
+        model.set_property('listenBrainzSongs', lb_songs)
+        return True, (lb_songs[:count] if count else lb_songs)
 
     def scrobble(self, model_id:str, playtime:int=0, submission:bool=True):
         # the id is for a Song, this is how views are stored

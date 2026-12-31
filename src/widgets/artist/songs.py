@@ -166,7 +166,7 @@ class ArtistSongsPage(Adw.NavigationPage):
                 )
         else:
             if not self.listenbrainz_songs:
-                success, self.listenbrainz_songs = integration.getListenBrainzTopSongs(self.id, count=100)
+                success, self.listenbrainz_songs = integration.getListenBrainzTopSongs(self.id)
                 if sort_order != self.current_order:
                     #Ensure sort hasn't changed during request
                     return
