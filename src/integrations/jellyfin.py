@@ -503,6 +503,14 @@ class Jellyfin(Base):
         }
 
     def getAlbumList(self, list_type:str="recent", size:int=10, offset:int=0) -> list:
+        if list_type in ("frequent", "recent"):
+            # enumerate albums from getSongList
+            albums = []
+            for song in self.getSongList(list_type=list_type, size=size*12, offset=offset*12):
+                albums.append(self.loaded_models.get(song).get_property('albumId'))
+            all_albums = list(dict.fromkeys(albums)) #remove duplicates
+            return all_albums
+
         params = {
             "IncludeItemTypes": MediaType.ALBUM,
             "Recursive": "true",
@@ -515,12 +523,6 @@ class Jellyfin(Base):
             params["SortBy"] = "Random"
         elif list_type == "newest":
             params["SortBy"] = "DateCreated"
-            params["SortOrder"] = "Descending"
-        elif list_type == "frequent":
-            params["SortBy"] = "PlayCount"
-            params["SortOrder"] = "Descending"
-        elif list_type == "recent":
-            params["SortBy"] = "DatePlayed"
             params["SortOrder"] = "Descending"
         elif list_type == "starred":
             params["Filters"] = "IsFavorite"
@@ -1549,23 +1551,41 @@ class Jellyfin(Base):
         conn.close()
         return True
 
-    def getTopSongs(self, artist_id:str, count:int=10) -> list:
+    def getSongList(self, list_type:str="recent", size:int=10, offset:int=0, artist_id:str='') -> list:
+        params = {
+            'IncludeItemTypes': MediaType.SONG,
+            'Limit': size,
+            'StartIndex': offset,
+            'Recursive': 'true',
+            'ArtistIds': artist_id,
+            'ParentId': self.libraryId,
+            'Fields': "MediaSources"
+        }
+        if list_type == "random":
+            params["SortBy"] = "Random"
+        elif list_type == "newest":
+            params["SortBy"] = "DateCreated"
+            params["SortOrder"] = "Descending"
+        elif list_type == "frequent":
+            params["SortBy"] = "PlayCount"
+            params["SortOrder"] = "Descending"
+        elif list_type == "recent":
+            params["SortBy"] = "DatePlayed"
+            params["SortOrder"] = "Descending"
+        elif list_type == "starred":
+            params["Filters"] = "IsFavorite"
+
         songs = self.make_request(
             action='Users/{userId}/Items',
             mode='GET',
-            params={
-                'ArtistIds': artist_id,
-                'IncludeItemTypes': 'Audio',
-                'SortBy': 'PlayCount',
-                'SortOrder': 'Descending',
-                'Limit': count,
-                'Recursive': 'true',
-                'ParentId': self.libraryId,
-                'Fields': "MediaSources"
-            }
+            params=params
         ).get('Items', [])
+
         self.__bulk_compile(MediaType.SONG, songs)
         return [song.get('Id') for song in songs if song.get('Id')]
+
+    def getTopSongs(self, artist_id:str='', count:int=10) -> list:
+        return self.getSongList(artist_id=artist_id, size=count, list_type="frequent")
 
     def getArtistSongs(self, artist_id:str) -> list:
         def fetch_album(album_id) -> list:
