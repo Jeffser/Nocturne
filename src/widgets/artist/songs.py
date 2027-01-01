@@ -199,7 +199,12 @@ class ArtistSongsPage(Adw.NavigationPage):
 
     def on_sort_changed(self, action, parameter):
         choice = parameter.get_string()
+        settings = Gio.Settings(schema_id="com.jeffser.Nocturne")
         if choice != self.current_order or choice == "random":
+            if choice == 'playCount':
+                settings.set_string('default-view-mode-top-songs', 'instance')
+            elif choice == 'listenbrainz':
+                settings.set_string('default-view-mode-top-songs', 'listenbrainz')
             self.current_order = choice
             self.reorder = True
             action.set_state(parameter)
