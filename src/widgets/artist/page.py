@@ -58,13 +58,13 @@ class ArtistPage(Adw.NavigationPage):
             instance_button = Adw.Toggle(
                 name = "instance",
                 icon_name = "person-symbolic",
-                tooltip = _("My Top Plays")
+                tooltip = _("My Top Songs")
             )
             toggle_group.add(instance_button)
             listenbrainz_button = Adw.Toggle(
                 name = "listenbrainz",
                 icon_name = "globe-symbolic",
-                tooltip = _("ListenBrainz Top Plays")
+                tooltip = _("ListenBrainz Top Songs")
             )
             toggle_group.add(listenbrainz_button)
             self.top_songs_wrapbox.header_suffix.append(toggle_group)

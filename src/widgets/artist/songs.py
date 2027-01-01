@@ -29,15 +29,18 @@ class ArtistSongsPage(Adw.NavigationPage):
         super().__init__()
         self.id = model_id
         default_str = "playCount" #default sort order, either instance top plays or listenbrainz
-
+        instance_str = _("Top Songs")
         #Add a ListenBrainz sort option if the user is logged into ListenBrainz
         if secret.get_plain_password(schema_type="listenbrainz"):
-            listenbrainz_item = Gio.MenuItem.new(_("ListenBrainz Top Plays"), "sort.sort-order('listenbrainz')")
-            self.sort_section_el.insert_item(1, listenbrainz_item)
+            instance_str = _("My Top Songs")
+            listenbrainz_item = Gio.MenuItem.new(_("ListenBrainz Top Songs"), "sort.sort-order('listenbrainz')")
+            self.sort_section_el.insert_item(0, listenbrainz_item)
 
             settings = Gio.Settings(schema_id="com.jeffser.Nocturne")
             if settings.get_string('default-view-mode-top-songs') == 'listenbrainz':
                 default_str = "listenbrainz"
+        instance_item = Gio.MenuItem.new(instance_str, "sort.sort-order('playCount')")
+        self.sort_section_el.insert_item(0, instance_item)
 
         #Create popover actions
         self.action_group = Gio.SimpleActionGroup.new()
