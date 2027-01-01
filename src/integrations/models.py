@@ -56,6 +56,7 @@ class Artist(GObject.Object):
     similarArtist = GObject.Property(type=GObject.TYPE_PYOBJECT) #list
     userRating = GObject.Property(type=int)
     musicBrainzId = GObject.Property(type=str)
+    listenBrainzSongs = GObject.Property(type=GObject.TYPE_PYOBJECT)
 
     verified = GObject.Property(type=bool, default=False)
 
