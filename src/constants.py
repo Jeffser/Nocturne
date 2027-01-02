@@ -54,7 +54,12 @@ CLI_ARGUMENTS = {
             'message': 'play the specified song next',
             'action-name': 'play_song_next',
             'metavar': 'SONG_ID'
-        }
+        },
+        '--song-instant-mix': {
+            'message': 'start a playlist containing songs sonically similar to the specified song',
+            'action-name': 'play_instant_mix_song',
+            'metavar': 'SONG_ID'
+        },
     },
     "Albums": {
         '--album-show': {
@@ -627,6 +632,11 @@ CONTEXT_SONG = {
         "name": _("Add To Playlist"),
         "icon-name": "playlist-symbolic",
         "action-name": "app.prompt_add_song_to_playlist"
+    },
+    "instant-mix": {
+        "name": _("Instant Mix"),
+        "icon-name": "applications-science-symbolic",
+        "action-name": "app.play_instant_mix_song"
     },
     "download": {
         "name": _("Download"),

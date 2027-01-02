@@ -351,6 +351,7 @@ class NocturneWindow(Adw.ApplicationWindow):
         self.create_action(actions.show_artist_from_album)
         self.create_action(actions.play_shuffle_artist)
         self.create_action(actions.play_radio_artist)
+        self.create_action(actions.play_instant_mix_song)
 
         self.create_action(actions.download_song)
         self.create_action(actions.download_songs, parameter_type="as")

@@ -883,6 +883,16 @@ def play_radio_artist(app, model_id:str):
         )
         GLib.idle_add(app.props.active_window.toast_overlay.add_toast, toast)
 
+def play_instant_mix_song(app, model_id:str):
+    songs = app.get_property('integration').getSonicSimilarSongs(model_id)
+    if len(songs) > 0:
+        play_songs(app, songs)
+    else:
+        toast = Adw.Toast(
+            title=_("No songs found")
+        )
+        GLib.idle_add(app.props.active_window.toast_overlay.add_toast, toast)
+
 # -- DOWNLOADS --
 
 def __request_song_download(model_id:str) -> bool:
