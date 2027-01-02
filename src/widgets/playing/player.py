@@ -364,6 +364,8 @@ class Player(GObject.Object):
         self.connect_to_state('songId', self.song_changed)
 
     def pause(self):
+        if not self.currentSong:
+            return
         if self.currentSong.get_property('radioStreamUrl'):
             self.gst.set_state(Gst.State.READY)
             self.update_listeners(is_playing=False)
