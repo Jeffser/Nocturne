@@ -460,6 +460,11 @@ class Base(GObject.Object):
         logger.warning('method not implemented')
         return []
 
+    def getSonicSimilarSongs(self, model_id:str, count:int=20) -> list:
+        # returns similar tracks based on sonic (audio) analysis.
+        logger.warning('method not implemented')
+        return []
+
     def getRandomSongs(self, size:int=20) -> list:
         # returns a list of song IDs
         logger.warning('method not implemented')

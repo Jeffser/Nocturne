@@ -415,6 +415,24 @@ class Navidrome(Base):
 
         return [s.get('id') for s in songs if s.get('id')]
 
+    def getSonicSimilarSongs(self, model_id:str, count:int=20) -> list:
+        response = self.make_request('getSonicSimilarTracks', {
+            'id': model_id,
+            'count': count
+        })
+
+        songs = []
+        matches = response.get('sonicMatch', [])
+        for item in matches:
+            song_id = item.get('entry', {}).get('id')
+            if not song_id:
+                continue
+
+            self.verifySong(song_id)
+            songs.append(song_id)
+
+        return songs
+
     def getRandomSongs(self, size:int=20) -> list:
         params = {
             'size': size,

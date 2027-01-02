@@ -27,7 +27,7 @@ import gi
 
 VERSION = 'uninstalled'
 
-gettext.install('nocturne', '')
+gettext.install('nocturne', '', names=['ngettext'])
 
 def mtime(path):
     return os.stat(path).st_mtime
